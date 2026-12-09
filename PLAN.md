@@ -1,6 +1,12 @@
 # PLAN.md: alperenkarakaya.com rebuild
 
-Status: **Phase 1, waiting for approval.** Nothing has been built yet.
+Status: **Phase 3 in progress.**
+
+### Decisions log
+- 2026-12-09: Plan approved. D1 = A (Signal → Insight + title block + learned callouts), D3 = A (Phosphor Amber), D4 = A (Cloudflare Pages), **D5 = A (EN only at launch, TR later)**, **D6 = B (quiet easter egg, ⌘K only)**.
+- 2026-12-09: **Display face = Funnel Display** (D2 modified: Funnel Display / Atkinson Hyperlegible Next / JetBrains Mono).
+- Journey uses parallel lanes for overlapping roles and is the main signal moment; the hero trace stays subtle. Every journey segment must read without animation.
+- "NFT fan" dropped from the hero; Web3 lives in the About story. Public CV PDF is generated without the phone number.
 Sources used: the brief and my CV (kept private, outside the repo).
 Open decisions are tagged **[D1]…[D6]**. Each has options and a recommendation; decisions are logged as they are made.
 

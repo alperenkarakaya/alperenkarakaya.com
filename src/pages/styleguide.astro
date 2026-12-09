@@ -1,10 +1,8 @@
 ---
 /**
  * Living styleguide: type, colour, space, motion and primitives.
- * Also hosts the display-face decision (Bricolage Grotesque vs Funnel Display).
  * noindex; remove from the build or hide before launch.
  */
-import { Font } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CopyEmail from '../components/ui/CopyEmail.astro';
 import tokensCss from '../styles/tokens.css?raw';
@@ -18,23 +16,23 @@ const spaces = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'] as const;
 
 const faces = [
   {
-    id: 'bricolage',
-    name: 'Bricolage Grotesque',
-    note: 'Variable opsz/wght. Ink traps and a slightly irregular rhythm at large sizes; settles down when small. ~77 KB (Latin, opsz axis).',
-    family: 'var(--font-bricolage)',
+    id: 'display',
+    role: 'Display',
+    name: 'Funnel Display',
+    note: 'Headings and big moments. Variable wght 300–800, ~18 KB (Latin). Locked 2026-12-09.',
+    family: 'var(--font-display)',
   },
   {
-    id: 'funnel',
-    name: 'Funnel Display',
-    note: 'Variable wght, 2024 release, rarely seen in portfolios. Geometric with funnel-cut terminals; quieter and more technical. ~18 KB (Latin).',
-    family: 'var(--font-funnel)',
+    id: 'text',
+    role: 'Text',
+    name: 'Atkinson Hyperlegible Next',
+    note: 'Body copy and UI. Variable wght 200–800 with italics, ~34 KB (Latin).',
+    family: 'var(--font-text)',
   },
 ];
 ---
 
 <BaseLayout title="Styleguide" description="Design system reference for alperenkarakaya.com." noindex>
-  <Font cssVariable="--font-funnel" slot="head" />
-
   <div class="container sg">
     <header class="sg-intro">
       <p class="label">Rev 0 · Design system</p>
@@ -46,18 +44,16 @@ const faces = [
 
     <!-- 1. Display face decision -->
     <section aria-labelledby="faces" class="sg-section">
-      <p class="label">01 · Decision</p>
-      <h2 id="faces">Display face: pick one</h2>
+      <p class="label">01 · Typefaces</p>
+      <h2 id="faces">Typefaces</h2>
       <p class="muted prose">
-        Same specimens, same sizes, same body face (Atkinson Hyperlegible Next). Only the display face
-        changes.
+        Display, text and mono (JetBrains Mono, for labels and readouts). Each specimen is set in its own
+        face.
       </p>
       <div class="faces">
-        {faces.map((f, i) => (
+        {faces.map((f) => (
           <article class="face" style={`--face: ${f.family}`} aria-labelledby={`face-${f.id}`}>
-            <p class="label">
-              Option {String.fromCharCode(65 + i)} · {f.id}
-            </p>
+            <p class="label">{f.role}</p>
             <h3 id={`face-${f.id}`} class="face__name">
               {f.name}
             </h3>

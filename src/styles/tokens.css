@@ -31,8 +31,7 @@
     --focus: var(--accent-text);
 
     /* ---------- Typography ---------- */
-    /* Display face is not locked yet (see /styleguide); swap here only. */
-    --font-display: var(--font-bricolage), var(--font-atkinson), system-ui, sans-serif;
+    --font-display: var(--font-funnel), var(--font-atkinson), system-ui, sans-serif;
     --font-text: var(--font-atkinson), system-ui, sans-serif;
     --font-mono: var(--font-jetbrains), ui-monospace, 'Cascadia Mono', monospace;
 

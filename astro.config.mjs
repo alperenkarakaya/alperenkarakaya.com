@@ -42,19 +42,6 @@ export default defineConfig({
   fonts: [
     {
       provider: fontProviders.local(),
-      name: 'Bricolage Grotesque',
-      cssVariable: '--font-bricolage',
-      fallbacks: ['Arial', 'sans-serif'],
-      display: 'swap',
-      options: {
-        // opsz axis file: gives Bricolage its large-size character (ink traps, tighter fit).
-        variants: /** @type {any} */ (
-          variants('bricolage-grotesque', 'bricolage-grotesque', 'opsz', '200 800')
-        ),
-      },
-    },
-    {
-      provider: fontProviders.local(),
       name: 'Funnel Display',
       cssVariable: '--font-funnel',
       fallbacks: ['Arial', 'sans-serif'],

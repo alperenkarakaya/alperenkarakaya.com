@@ -23,7 +23,7 @@ const canonical = new URL(cleanPath, site.url).href.replace(/\/$/, '');
  * Preload only the Latin subset of the display and text faces: these paint the LCP text.
  * Latin-Ext (Turkish) and the mono face load on demand via unicode-range / swap.
  */
-const preloads = (['--font-bricolage', '--font-atkinson'] as const)
+const preloads = (['--font-funnel', '--font-atkinson'] as const)
   .map((v) => fontData[v]?.find((f) => f.style === 'normal')?.src.find((s) => s.format === 'woff2'))
   .filter((s): s is NonNullable<typeof s> => Boolean(s));
 ---
@@ -49,7 +49,7 @@ const preloads = (['--font-bricolage', '--font-atkinson'] as const)
     {preloads.map((s) => (
       <link rel="preload" href={s.url} as="font" type="font/woff2" crossorigin />
     ))}
-    <Font cssVariable="--font-bricolage" />
+    <Font cssVariable="--font-funnel" />
     <Font cssVariable="--font-atkinson" />
     <Font cssVariable="--font-jetbrains" />
     <slot name="head" />
