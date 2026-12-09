@@ -1,31 +1,37 @@
 ---
 title: Partial Discharge Detector
-summary: An AI system that analyzes partial discharge spectrum data, with a chatbot that explains what the signal means.
-context: 'TODO(alperen): graduation, course or personal project? (Q18)'
-role: 'TODO(alperen): your role (Q18)'
+summary: Gemini 2.0 Flash analyzes partial discharge spectrum data, remembers past analyses to track its accuracy, and lets you discuss the results with a chatbot.
+context: 'TODO(alperen): personal or course project?'
+role: 'TODO(alperen): solo or team?'
 team: null
-period: null
-stack: [Gemini 2.0 Flash]
+period: Oct 2025
+stack: [Gemini 2.0 Flash, Gradio, NumPy, pandas, Matplotlib, Python]
 featured: true
 order: 3
 diagram: partial-discharge
+links:
+  repo: https://github.com/alperenkarakaya/partial-discharge-detector
+  demos:
+    - label: Live demo (loads files from a folder)
+      href: https://huggingface.co/spaces/alperenkk/partial-discharge-detector
+    - label: Live demo (upload your own files)
+      href: https://huggingface.co/spaces/alperenkk/PartialDischargeDetector
 copyStatus: draft
 ---
 
 ## Problem
 
-Partial discharge is a small electrical breakdown inside insulation. In high-voltage equipment it's an early warning sign, but reading the spectrum takes expertise.
+Partial discharge is a small electrical breakdown inside insulation. In high-voltage equipment it's an early warning sign, but reading the signal takes expertise.
 
 This is where my two worlds meet: electrical engineering and applied AI.
 
 ## How it works
 
-Gemini 2.0 Flash analyzes the partial discharge spectrum data. A chatbot sits on top, so you can ask what the signal is telling you.
+You give it a spectrum as a `.npy` or `.csv` file. It computes statistics such as the mean, standard deviation, peak, range and median, and counts sudden jumps. Gemini 2.0 Flash receives those statistics and returns a verdict (PD or no PD), a confidence score, an explanation and a short learning note.
 
-<Todo>
-  TODO(alperen): where the spectrum data came from (lab, public dataset or simulated), the rest of the stack,
-  and any results you're happy to state (Q18).
-</Todo>
+Every result goes into a learning database. Later analyses get a short summary of past results as context, and when files are labelled the app tracks how often it was right. A chatbot lets you ask about any result, and the app plots the spectrum with Matplotlib and exports the statistics as CSV.
+
+<Todo>TODO(alperen): where the spectrum data came from (lab, public dataset or simulated).</Todo>
 
 ## What I learned
 
@@ -33,4 +39,4 @@ Gemini 2.0 Flash analyzes the partial discharge spectrum data. A chatbot sits on
 
 ## Links
 
-<Todo>TODO(alperen): repo, demo, video or screenshots (Q6).</Todo>
+Two live demos run on Hugging Face Spaces, and the code is on GitHub.

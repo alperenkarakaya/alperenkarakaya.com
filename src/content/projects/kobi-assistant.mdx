@@ -1,20 +1,33 @@
 ---
 title: KOBI Assistant
-summary: A CrewAI system that lets small-business owners update their stock over Telegram or WhatsApp, by text or by sending a photo of an invoice.
-context: Google AI & Technology Academy bootcamp
+summary: Stock management for an agricultural cooperative. Managers update stock over Telegram, and a three-agent CrewAI crew drafts supplier emails for them to approve.
+context: Google AI & Technology Academy
 role: Team lead and ML owner
 team: Team of 5
-period: null # TODO(alperen): when in the Academy (month/year)
-stack: [CrewAI, Gemini 2.5 Flash, Telegram API, WhatsApp API, Twilio, Python, Hugging Face]
+period: May 2026
+stack:
+  [
+    Gemini 2.5 Flash,
+    CrewAI,
+    FastAPI,
+    Next.js,
+    TypeScript,
+    Telegram Bot API,
+    WhatsApp via Twilio,
+    SQLAlchemy,
+    Docker,
+  ]
 featured: true
 order: 1
 diagram: kobi
+links:
+  repo: https://github.com/alperenkarakaya/kobi-pocket-assistant
 copyStatus: draft
 ---
 
 ## Problem
 
-KOBİ is Turkish for small and medium-sized businesses. Keeping stock up to date is a chore for them. KOBI Assistant moves that chore into the messaging apps they already use.
+We built KOBI Assistant for Tire Tarım Kooperatifi, an agricultural cooperative. Keeping stock up to date, and knowing what to reorder and from whom, took manual work.
 
 ## My role
 
@@ -22,18 +35,20 @@ I led a team of five and owned the ML side.
 
 ## How it works
 
-An owner sends a text, or a photo of an invoice, over Telegram or WhatsApp. Gemini 2.5 Flash reads the image in real time and pulls out the stock data. Then three CrewAI agents take over:
+A manager sends a Telegram message or a photo of an invoice, or types into the dashboard's assistant. Gemini 2.5 Flash reads the text or image and pulls out the product, the quantity and whether stock came in or went out. The FastAPI backend matches the product and appends a stock movement to an append-only ledger, so every change has an audit trail.
 
-- **Stock Analyzer**
-- **Email Creator**
-- **Supply Predictor**
+When the manager asks for a supply analysis, a three-agent CrewAI crew runs in sequence:
 
-<Todo>TODO(alperen): one line on what each agent does, and who receives the emails.</Todo>
+- **Stock Analyst** checks every product and its seven-day consumption trend, and scores each one's urgency.
+- **Supply Planner** calculates a recommended order quantity and explains why.
+- **Email Drafter** writes a supplier email for each product.
+
+The manager reviews each draft, edits it if needed and approves it. Only then does it go out through the Gmail API.
 
 ## What I learned
 
-How to send requests to an external API and process the data it sends back, and how to pull data out of images in real time with AI.
+How to send requests to an external API and process what comes back, and how to pull structured data out of images in real time with AI.
 
 ## Links
 
-<Todo>TODO(alperen): repo, demo, video or screenshots (Q6).</Todo>
+The code is on GitHub.

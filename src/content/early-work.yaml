@@ -1,0 +1,13 @@
+# Early work: short list only, no case studies.
+- id: investment-savings-calculator
+  title: Investment & Savings Calculator
+  summary: A reactive compound-growth calculator with live updates and data tables, part of my 2024 React portfolio.
+  year: 2024
+  link: https://github.com/alperenkarakaya/portfolio-site
+  order: 1
+- id: alpbank
+  title: AlpBank
+  summary: A banking simulation web app that processes inputs against real-time currency data.
+  year: null # TODO(alperen): year
+  link: null # TODO(alperen): repo or demo, if any
+  order: 2

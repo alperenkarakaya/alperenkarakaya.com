@@ -12,6 +12,7 @@ import {
   assertReferences,
   formatYearMonth,
   getCertificates,
+  getEarlyWork,
   getPrograms,
   getWork,
   getProfile,
@@ -30,6 +31,7 @@ const projects = await Promise.all(
 );
 const skills = await getSkills();
 const certificates = await getCertificates();
+const earlyWork = await getEarlyWork();
 
 const dates = (start: string | null, end: string | null, note?: string) => {
   if (!start && !end) return null;
@@ -56,7 +58,7 @@ const dates = (start: string | null, end: string | null, note?: string) => {
         <dd>
           <strong>{profile.hero.greeting}</strong> {profile.hero.line}
         </dd>
-        <dt>Signature line</dt>
+        <dt>Signature (About only)</dt>
         <dd>{profile.signature}</dd>
         <dt>Education</dt>
         <dd>
@@ -189,6 +191,19 @@ const dates = (start: string | null, end: string | null, note?: string) => {
               </dd>
               <dt>Diagram</dt>
               <dd>{p.data.diagram ?? '–'}</dd>
+              <dt>Links</dt>
+              <dd>
+                {p.data.links.repo ? (
+                  <a href={p.data.links.repo}>Repo</a>
+                ) : (
+                  <TodoText text={null} missing="repo" />
+                )}
+                {p.data.links.demos.map((d) => (
+                  <>
+                    , <a href={d.href}>{d.label}</a>
+                  </>
+                ))}
+              </dd>
             </dl>
             <details>
               <summary>Case study text</summary>
@@ -199,6 +214,18 @@ const dates = (start: string | null, end: string | null, note?: string) => {
           </li>
         ))}
       </ol>
+    </section>
+
+    <section aria-labelledby="h-early">
+      <h2 id="h-early">Early work</h2>
+      <ul role="list" class="certs">
+        {earlyWork.map((w) => (
+          <li>
+            {w.data.link ? <a href={w.data.link}>{w.data.title}</a> : w.data.title},{' '}
+            <TodoText text={w.data.year ? String(w.data.year) : null} missing="year" />. {w.data.summary}
+          </li>
+        ))}
+      </ul>
     </section>
 
     <section aria-labelledby="h-skills">

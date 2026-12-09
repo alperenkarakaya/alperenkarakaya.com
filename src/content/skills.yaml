@@ -1,31 +1,42 @@
 # Skills, grouped. Every item must point to where it was used (experience and/or project ids).
-# No proof, no skill.
+# No proof, no skill. Repo facts override the CV.
 - id: ai
   label: AI & agents
   order: 1
   items:
-    - name: CrewAI
+    - name: CrewAI multi-agent systems
       projects: [kobi-assistant]
-    - name: RAG
-      experience: [microsoft]
-      projects: [marketing-campaign-planner]
-    - name: Vector databases
-      projects: [marketing-campaign-planner]
+    - name: Gemini (text and vision)
+      projects: [kobi-assistant, partial-discharge-detector, marketing-campaign-planner]
+    - name: Transformers & language modelling
+      projects: [ai-text-generator]
     - name: MCP
       experience: [bsh]
-    - name: Gemini
-      projects: [kobi-assistant, partial-discharge-detector]
-    - name: Azure Local Foundry
-      experience: [microsoft]
-      projects: [marketing-campaign-planner]
+- id: backend
+  label: Backend & web
+  order: 2
+  items:
+    - name: FastAPI
+      projects: [kobi-assistant, marketing-campaign-planner]
+    - name: Django & DRF
+      projects: [gks-credit-scoring]
+    - name: Flask
+      projects: [ai-text-generator]
+    - name: Gradio
+      projects: [partial-discharge-detector]
+    - name: React / Next.js
+      projects: [kobi-assistant, gks-credit-scoring, marketing-campaign-planner]
 - id: cloud
   label: Cloud & operations
-  order: 2
+  order: 3
   items:
     - name: AWS
       experience: [bsh, commencis-cloudcamp]
     - name: Azure
       experience: [microsoft]
+    - name: Docker
+      experience: [commencis-cloudcamp]
+      projects: [kobi-assistant, marketing-campaign-planner]
     - name: DataDog
       experience: [bsh]
     - name: CloudWatch
@@ -34,41 +45,52 @@
       experience: [bsh]
 - id: data
   label: Data & APIs
-  order: 3
+  order: 4
   items:
-    - name: SQL (Oracle SQL, PostgreSQL)
+    - name: SQL (Oracle SQL)
       experience: [bsh]
-    - name: REST
+    - name: PostgreSQL
       experience: [bsh]
-    - name: GraphQL
-      experience: [bsh]
-    - name: SOAP
+      projects: [marketing-campaign-planner]
+    - name: Redis
+      projects: [marketing-campaign-planner]
+    - name: REST, GraphQL & SOAP
       experience: [bsh]
     - name: YouTube Data API
       projects: [marketing-campaign-planner]
-    - name: Telegram & WhatsApp APIs
+    - name: Telegram Bot API & WhatsApp via Twilio
       projects: [kobi-assistant]
 - id: languages
   label: Languages
-  order: 4
+  order: 5
   items:
     - name: Python
       experience: [bsh]
-      projects: [kobi-assistant, marketing-campaign-planner]
+      projects:
+        [
+          kobi-assistant,
+          ai-text-generator,
+          partial-discharge-detector,
+          energy-consumption-forecast,
+          gks-credit-scoring,
+          marketing-campaign-planner,
+        ]
     - name: TypeScript
-      projects: [marketing-campaign-planner]
+      projects: [kobi-assistant, gks-credit-scoring, marketing-campaign-planner]
     - name: Java
       experience: [bsh]
 - id: people
   label: Working with people
-  order: 5
+  order: 6
   items:
     - name: Technical documentation in English
       experience: [bsh]
     - name: Live training sessions in English
       experience: [bsh]
     - name: Team leadership
-      experience: [google, web3]
+      experience: [web3]
       projects: [kobi-assistant]
+    - name: Product ownership
+      projects: [gks-credit-scoring]
     - name: Remote team coordination
       experience: [web3]

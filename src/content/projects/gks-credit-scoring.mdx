@@ -1,0 +1,35 @@
+---
+title: GKS Alternative Credit Scoring
+summary: A behavioural capacity score from transaction data for students, interns and freelancers. It complements a bank's classic score and never overrides it.
+context: YZTA Bootcamp 2026, Group 74
+role: Product Owner
+team: Team of 4
+period: Jul – Aug 2026
+stack: [Django 5.2, Django REST Framework, React, Vite, TypeScript, Tailwind CSS, Python]
+featured: false
+order: 5
+diagram: null
+links:
+  repo: https://github.com/alperenkarakaya/yzta-bootcamp-grup74
+copyStatus: draft
+---
+
+## Problem
+
+Classic credit scoring leans on declared income. A student, intern or freelancer can have high, regular, disciplined account activity and still look "low score" on paper. They end up with limits far below what they can actually handle.
+
+## What we built
+
+GKS (Gerçek Kapasite Skoru, or "real capacity score") computes an alternative capacity score from nine behavioural features of a person's transactions. These include income volume and regularity, the spread of income sources, the expense-to-income ratio, the balance trend and how regularly bills get paid.
+
+The key design rule: **the alternative score never overrides or changes the bank's classic score. It only complements it.** That's enforced in code. Every scoring run writes an immutable audit row that stores the bank's classic score unchanged.
+
+## My role
+
+I was the Product Owner on a team of four.
+
+<Todo>TODO(alperen): what you owned and learned as Product Owner.</Todo>
+
+## Links
+
+The code and sprint documentation are on GitHub.

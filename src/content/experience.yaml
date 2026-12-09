@@ -15,10 +15,10 @@
   waveform: noise
   summary: Analyzed NFT market trends, managed communities and coordinated remote teams.
   highlights:
-    - Analyzed NFT market trends and managed communities for about two years.
     - Did market analysis for the White Rabbit NFT community.
     - Handled partnerships for PlanetSly.
     - Coordinated remote teams as project lead.
+  pending: 'TODO(alperen): Web3 start and end year, and whether to keep the White Rabbit and PlanetSly names.'
   order: 1
   copyStatus: draft
 
@@ -34,8 +34,8 @@
   waveform: square
   summary: Ranked among the top interns in a competitive project management program with remote international leadership.
   highlights:
-    - Ranked among the top interns in a competitive project management program with remote international leadership.
     - 'TODO(alperen): program name and what the work involved (Q5).'
+  pending: 'TODO(alperen): keep or remove this entry? If kept, dates and role.'
   order: 2
   copyStatus: draft
 
@@ -73,13 +73,14 @@
   end: 2026-10
   era: ai
   waveform: rise
-  summary: AI and industry training, three competitions and three team projects. I led the team in two.
+  summary: AI and industry training, competitions and team projects, including KOBI Assistant and GKS.
   highlights:
     - Completed Google's AI and Project Management courses on Coursera.
-    - 'Competed in three events. TODO(alperen): the three event names (Q2).'
-    - 'Built three projects with my teams and led two of them, including KOBI Assistant. TODO(alperen): names of the other two projects (Q2).'
+    - Led the five-person KOBI Assistant team and owned its ML side.
+    - Was Product Owner of GKS, an alternative credit score, in the YZTA Bootcamp 2026 (team of four).
+    - 'TODO(alperen): the three events, which project came from which, and which two you led (Q2).'
     - Biggest lesson. A lot of what I thought I knew about AI and the industry, I didn't. So I went deeper.
-  projects: [kobi-assistant]
+  projects: [kobi-assistant, gks-credit-scoring]
   order: 4
   copyStatus: draft
 
@@ -93,11 +94,11 @@
   end: 2026-09
   era: ai
   waveform: carrier
-  summary: AI fundamentals, cloud and agent architectures. Finished with a RAG campaign planner on Azure Local Foundry.
+  summary: AI fundamentals, cloud and agent architectures. Final project, a creator trust and campaign recommendation platform for YouTube.
   highlights:
     - Learned AI fundamentals, how cloud and AI fit together, and agent architectures.
-    - Saw previews of Azure-based products and how Microsoft uses AI in real projects, and used those ideas in my final project.
-    - Final project, Marketing Campaign Planner, a RAG-based tool for planning YouTube ad campaigns.
+    - Saw previews of Azure-based products and how Microsoft uses AI in real projects.
+    - Final project, Marketing Campaign Planner (Influencer ROI Hunter v2), which scores YouTube creators on audience trust and recommends them for campaigns.
   projects: [marketing-campaign-planner]
   pending: 'TODO(alperen): confirm whether Microsoft AI Innovators was a formal internship.'
   order: 5

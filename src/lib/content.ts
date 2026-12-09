@@ -16,6 +16,7 @@ export const getWork = async () => (await getExperience()).filter((e) => e.data.
 export const getPrograms = async () => (await getExperience()).filter((e) => e.data.kind === 'program');
 export const getProjects = async () => (await getCollection('projects')).sort(byOrder);
 export const getFeaturedProjects = async () => (await getProjects()).filter((p) => p.data.featured);
+export const getEarlyWork = async () => (await getCollection('earlyWork')).sort(byOrder);
 export const getCertificates = async () => (await getCollection('certificates')).sort(byOrder);
 /** Certificates safe to publish (no pending confirmation). */
 export const getPublicCertificates = async () => (await getCertificates()).filter((c) => !c.data.pending);

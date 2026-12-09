@@ -1,0 +1,41 @@
+---
+title: AI Text Generator
+summary: My graduation thesis. One web app with two engines, a 7-gram model and a small GPT-style Transformer I trained, both doing live word-by-word autocomplete.
+context: Graduation thesis
+role: Solo
+team: null
+period: Dec 2025 – Aug 2026
+stack: [Python, PyTorch, SentencePiece, Flask, NumPy]
+featured: true
+order: 2
+diagram: ai-text-generator
+links:
+  repo: https://github.com/alperenkarakaya/ai_word_generator
+copyStatus: draft
+---
+
+## The question
+
+How far do you get with counting words, and what changes when you switch to a neural model? I built both and put them behind the same editor so you can switch between them live.
+
+## Two engines
+
+**N-gram (primary).** A 7-gram model with Stupid Backoff. It builds frequency tables for sequences of one to seven words and backs off to shorter contexts when a longer one hasn't been seen. Temperature sampling and anti-loop rules keep longer generations from repeating.
+
+**Transformer (alternative).** A decoder-only, GPT-style model with about 13.8M parameters: 6 layers, 6 attention heads, a 256-token context and weight tying. It uses a SentencePiece BPE tokenizer with an 8,000-token vocabulary. I trained it on Colab, and it uses a KV-cache with a sliding window at generation time.
+
+## The interface
+
+A Flask app serves both engines. As you type, ghost text suggests the next word inline. A probability panel shows what the N-gram model was choosing between, and a dropdown switches engines in real time.
+
+## What the evaluation showed
+
+On a held-out test set, the N-gram model beat the Transformer on every quality and speed metric: perplexity of 76.6 against 335.8, top-1 accuracy of 57.7% against 22.7%, and about 9,500 tokens per second against about 111. The Transformer won on memory: about 53 MB of RAM to load, against about 3.9 GB for the N-gram tables.
+
+A small model with a short training run doesn't automatically beat a dense statistical model on the data it was built from. Counting the trade-offs honestly was the point of the thesis.
+
+<Todo>TODO(alperen): one or two lines in your own words on what the thesis taught you.</Todo>
+
+## Links
+
+The code and the full evaluation are on GitHub.

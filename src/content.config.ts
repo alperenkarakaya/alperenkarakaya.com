@@ -28,6 +28,7 @@ const profile = defineCollection({
     /** Professional headline, as on LinkedIn. */
     headline: z.string(),
     hero: z.object({ greeting: z.string(), line: z.string() }),
+    /** Shown on the About page only, never in the hero. */
     signature: z.string(),
     /** Short home-page intro, 1–3 paragraphs. */
     intro: z.array(z.string()).min(1),
@@ -99,10 +100,10 @@ const projects = defineCollection({
     links: z
       .object({
         repo: z.url().nullable().default(null),
-        demo: z.url().nullable().default(null),
+        demos: z.array(z.object({ label: z.string(), href: z.url() })).default([]),
         video: z.url().nullable().default(null),
       })
-      .default({ repo: null, demo: null, video: null }),
+      .default({ repo: null, demos: [], video: null }),
     copyStatus,
   }),
 });
@@ -141,6 +142,19 @@ const skills = defineCollection({
   }),
 });
 
+/* ------------------------------------------------------------- early work */
+/** Small early projects: a short list, not case studies. */
+const earlyWork = defineCollection({
+  loader: file('src/content/early-work.yaml'),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string(),
+    year: z.number().int().nullable(),
+    link: z.url().nullable(),
+    order: z.number(),
+  }),
+});
+
 /* ------------------------------------------------------------------ notes */
 const notes = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/notes' }),
@@ -153,4 +167,4 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { profile, experience, projects, certificates, skills, notes };
+export const collections = { profile, experience, projects, earlyWork, certificates, skills, notes };
