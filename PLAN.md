@@ -8,6 +8,11 @@ Status: **Phase 3 done; waiting for copy feedback on /dev/content before phase 4
 - Journey uses parallel lanes for overlapping roles and is the main signal moment; the hero trace stays subtle. Every journey segment must read without animation.
 - "NFT fan" dropped from the hero; Web3 lives in the About story. Public CV PDF is generated without the phone number.
 - 2026-12-09: Content split into **Experience** (work, independent) and **Programs & Academies**. Google AI & Technology Academy: Trainee, 12/2025–10/2026. McKinsey Forward, KYB Digital Academy and Commencis CloudCamp added as programs (details pending).
+- 2026-12-09, **journey lanes** (mirrors the Experience / Programs split):
+  - **CH1 · Experience:** Web3 → BSH.
+  - **CH2 · Programs:** every program. Google AI & Technology Academy and Microsoft AI Innovators are longer, more prominent segments linked to the case studies they produced (KOBI Assistant, Marketing Campaign Planner). McKinsey Forward, KYB Digital Academy and Commencis CloudCamp are short blips.
+  - **Education (optional):** a faint background lane for EEE, 09/2021–07/2026, kept only if it adds no clutter; dropped otherwise.
+  - Entries without dates (Web3 and SCA Social & TNC Group today) appear only once dates are known; until then Web3 is drawn as an undated lead-in on CH1. That placement is a design call to confirm in phase 4.
 - 2026-12-09, **queued for phase 4** (anti-template pass): sentence-case labels (no letter-spaced all caps); no middle-dot joined text; mono labels only where they carry information (CH1/CH2 channel names on the journey stay); dark theme moves from near-black to a visibly tinted cool graphite, then the contrast check runs again.
 Sources used: the brief and my CV (kept private, outside the repo).
 Open decisions are tagged **[D1]…[D6]**. Each has options and a recommendation; decisions are logged as they are made.
