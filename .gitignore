@@ -1,0 +1,24 @@
+# Private source material (contains phone number)
+01-AlperenKarakaya_CV_NPEN.pdf
+content-source/private/
+
+# Build / deps
+node_modules/
+dist/
+.astro/
+.vercel/
+.wrangler/
+
+# Test output
+test-results/
+playwright-report/
+tests/visual/__screenshots__/
+.lighthouseci/
+
+# Env / OS
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+
