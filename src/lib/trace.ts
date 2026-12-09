@@ -12,14 +12,6 @@ export function cleanSignal(x: number, phase = 0): number {
   );
 }
 
-/** Cheap deterministic value noise in [-1, 1]. */
-export function noise(x: number, t: number): number {
-  const s = Math.sin(x * 917.3 + t * 13.7) * 43758.5453;
-  const r = s - Math.floor(s);
-  const s2 = Math.sin(x * 211.9 - t * 7.1) * 12543.123;
-  return r + (s2 - Math.floor(s2)) - 1;
-}
-
 /** SVG path of the settled trace in a `width x height` viewBox. */
 export function tracePath(width = 1000, height = 96, samples = 400): string {
   const mid = height / 2;

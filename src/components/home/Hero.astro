@@ -1,7 +1,8 @@
 ---
 /**
  * Hero: real HTML text (the LCP element) above a subtle scope trace.
- * The static SVG is the final state; with motion allowed, a canvas replays noise settling into it once.
+ * The static SVG is the trace. With motion allowed, an identical canvas takes over and reacts to the
+ * pointer (or to scrolling on touch screens) like a probed signal.
  */
 import { tracePath } from '../../lib/trace';
 
@@ -31,7 +32,13 @@ const d = tracePath(1000, 96);
 </section>
 
 <script>
-  import { cleanSignal, noise } from '../../lib/trace';
+  /*
+   * Probing the trace. The canvas starts identical to the static SVG (no intro animation).
+   * Pointer: as the cursor nears the trace, amplitude and frequency rise locally around it, like
+   * touching a probe to a live signal, and relax when it leaves. Touch: scrolling nudges it gently.
+   * The rAF loop only runs while the probe is active, the hero is visible and the tab is shown.
+   */
+  import { cleanSignal } from '../../lib/trace';
 
   const root = document.querySelector<HTMLElement>('[data-hero-trace]');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,20 +56,23 @@ const d = tracePath(1000, 96);
     svg: SVGSVGElement,
     ctx: CanvasRenderingContext2D,
   ) {
-    const SETTLE_MS = 1400;
-    const IDLE_MS = 30_000;
+    const touch = window.matchMedia('(hover: none)').matches;
     let w = 0;
     let h = 0;
     let color = '';
     let axisColor = '';
-    let t0 = 0;
-    let lastInput = 0;
     let raf = 0;
     let visible = true;
-    let pointerX = -1;
+    let ready = false;
+    // Probe state: position (px), current and target strength (0..1).
+    let probeX = 0;
+    let targetX = 0;
+    let strength = 0;
+    let target = 0;
+    let lastScroll = window.scrollY;
+    let scrollTimer = 0;
 
     const readColors = () => {
-      // Computed colours are resolved (light-dark() already applied), so canvas can use them.
       color = getComputedStyle(root).color;
       const axis = svg.querySelector('.hero__axis');
       axisColor = axis ? getComputedStyle(axis).stroke : color;
@@ -78,14 +88,9 @@ const d = tracePath(1000, 96);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
-    const draw = (now: number) => {
-      const elapsed = now - t0;
-      const settle = Math.min(1, elapsed / SETTLE_MS);
-      const noiseAmt = (1 - settle) ** 2;
-      const phase = elapsed > SETTLE_MS ? ((elapsed - SETTLE_MS) / 24_000) % 1 : 0;
+    const paint = (now: number) => {
       const mid = h / 2;
       const amp = h * 0.36;
-
       ctx.clearRect(0, 0, w, h);
       ctx.strokeStyle = axisColor;
       ctx.lineWidth = 1;
@@ -98,59 +103,107 @@ const d = tracePath(1000, 96);
       ctx.lineWidth = 1.5;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      const step = Math.max(1, w / 500);
+      const step = Math.max(0.75, w / 900);
+      const sigma = Math.max(48, w * 0.06);
+      const t = now / 1000;
       for (let px = 0; px <= w; px += step) {
         const x = px / w;
-        let y = cleanSignal(x, phase) + noise(x, elapsed / 1000) * noiseAmt * 0.9;
-        if (pointerX >= 0) y += Math.exp(-(((px - pointerX) / 40) ** 2)) * 0.18 * Math.sin(elapsed / 120);
-        const py = mid - y * amp;
+        const g = strength * Math.exp(-(((px - probeX) / sigma) ** 2));
+        const taper = Math.min(1, x / 0.06, (1 - x) / 0.06);
+        // Local gain plus a higher-frequency component that appears under the probe.
+        const y = cleanSignal(x) * (1 + 0.55 * g) + taper * g * 0.34 * Math.sin(px / 5.5 - t * 9);
+        // Soft limit (like a scope front end saturating) instead of a hard clip.
+        // Only the excess above 0.9 is compressed, so the resting trace matches the SVG exactly.
+        const ay = Math.abs(y);
+        const lim = ay <= 0.9 ? ay : 0.9 + 0.4 * Math.tanh((ay - 0.9) / 0.4);
+        const py = mid - Math.sign(y) * lim * amp;
         if (px === 0) ctx.moveTo(px, py);
         else ctx.lineTo(px, py);
       }
       ctx.stroke();
+    };
 
-      const idle = now - lastInput > IDLE_MS && elapsed > SETTLE_MS;
-      if (visible && !document.hidden && !idle) raf = requestAnimationFrame(draw);
-      else raf = 0;
+    const frame = (now: number) => {
+      raf = 0;
+      strength += (target - strength) * (target > strength ? 0.14 : 0.06);
+      probeX += (targetX - probeX) * 0.25;
+      paint(now);
+      const settling = Math.abs(target - strength) > 0.002 || strength > 0.002;
+      if (settling && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
     const kick = () => {
-      lastInput = performance.now();
-      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
+      if (ready && !raf && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
     const begin = () => {
       readColors();
       resize();
+      paint(performance.now());
       canvas.hidden = false;
       svg.style.visibility = 'hidden';
-      t0 = performance.now();
-      kick();
+      ready = true;
     };
 
     new ResizeObserver(() => {
+      if (!ready) return;
       resize();
-      kick();
+      paint(performance.now());
     }).observe(root);
     new IntersectionObserver(([e]) => {
       visible = !!e?.isIntersecting;
       if (visible) kick();
     }).observe(root);
     document.addEventListener('visibilitychange', kick);
-    root.parentElement?.addEventListener('pointermove', (e) => {
-      const r = root.getBoundingClientRect();
-      pointerX = e.clientY >= r.top - 80 && e.clientY <= r.bottom + 40 ? e.clientX - r.left : -1;
-      kick();
-    });
-    root.parentElement?.addEventListener('pointerleave', () => (pointerX = -1));
-    new MutationObserver(() => {
+
+    if (!touch) {
+      const area = root.parentElement ?? root;
+      area.addEventListener('pointermove', (e) => {
+        const r = root.getBoundingClientRect();
+        const dy = Math.max(0, Math.abs(e.clientY - (r.top + r.height / 2)) - r.height / 2);
+        targetX = e.clientX - r.left;
+        target = Math.max(0, 1 - dy / 140);
+        if (strength < 0.01) probeX = targetX;
+        kick();
+      });
+      area.addEventListener('pointerleave', () => {
+        target = 0;
+        kick();
+      });
+    } else {
+      window.addEventListener(
+        'scroll',
+        () => {
+          if (!visible) return;
+          const dy = Math.abs(window.scrollY - lastScroll);
+          lastScroll = window.scrollY;
+          const progress = Math.min(
+            1,
+            window.scrollY / Math.max(1, root.getBoundingClientRect().bottom + window.scrollY),
+          );
+          targetX = w * (0.15 + 0.7 * progress);
+          target = Math.min(0.55, target + dy / 120);
+          kick();
+          clearTimeout(scrollTimer);
+          scrollTimer = window.setTimeout(() => {
+            target = 0;
+            kick();
+          }, 120);
+        },
+        { passive: true },
+      );
+    }
+
+    const recolor = () => {
+      if (!ready) return;
       readColors();
-      kick();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      readColors();
-      kick();
+      paint(performance.now());
+    };
+    new MutationObserver(recolor).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
     });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
 
     if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 600 });
     else setTimeout(begin, 200);
