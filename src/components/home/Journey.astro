@@ -119,7 +119,7 @@ const yearOf = (e: Entry) =>
                       class:list={['seg', `seg--${s.waveform}`]}
                       data-id={s.id}
                       pathLength="1"
-                      style={`--i: ${s.order}`}
+                      style={`--x0: ${(s.x0 / WIDTH).toFixed(4)}; --dx: ${((s.x1 - s.x0) / WIDTH).toFixed(4)}`}
                     />
                   ))}
                 </svg>
@@ -198,6 +198,9 @@ const yearOf = (e: Entry) =>
             </span>
           ))}
         </div>
+      </div>
+      <div class="plot" data-plot>
+        <span class="sweep"></span>
       </div>
     </div>
 
@@ -374,7 +377,8 @@ const yearOf = (e: Entry) =>
     narrow.addEventListener('change', render);
     render();
 
-    // One orchestrated moment: draw the traces in chronological order when first seen.
+    // One orchestrated moment: when the chart first scrolls into view, a sweep line crosses it
+    // left to right and each waveform draws in as the sweep passes it. Static if already in view.
     if (scope && !reduce && 'IntersectionObserver' in window) {
       const r = scope.getBoundingClientRect();
       if (r.top > window.innerHeight) {
@@ -409,6 +413,8 @@ const yearOf = (e: Entry) =>
     /* ---------------- scope chart ---------------- */
     .scope {
       --label-col: 11rem;
+      --sweep-ms: 1800ms;
+      position: relative;
       display: grid;
       gap: var(--space-2xs);
       padding: var(--space-s) var(--space-s) var(--space-2xs);
@@ -503,11 +509,52 @@ const yearOf = (e: Entry) =>
       stroke-dasharray: 1;
       stroke-dashoffset: 1;
     }
+    /* Each trace draws while the sweep crosses it: linear, delayed by its start position. */
     .scope.is-armed.is-drawn .seg {
       stroke-dashoffset: 0;
       transition:
-        stroke-dashoffset 700ms var(--ease-out) calc(var(--i) * 120ms),
+        stroke-dashoffset calc(var(--dx) * var(--sweep-ms)) linear calc(var(--x0) * var(--sweep-ms)),
         stroke var(--dur-micro) var(--ease-out);
+    }
+
+    /* Plot overlay: same horizontal extent as the tracks (after the label column). */
+    .plot {
+      position: absolute;
+      inset-block: var(--space-s) var(--space-2xs);
+      inset-inline: calc(var(--space-s) + var(--label-col) + var(--space-s)) var(--space-s);
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .sweep {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      inline-size: 100%;
+      transform: translateX(-100%);
+      opacity: 0;
+      /* Phosphor trail fading behind a bright 1px beam at the right edge. */
+      background: linear-gradient(
+        to right,
+        transparent calc(100% - 4rem),
+        var(--accent-wash) calc(100% - 1.5px),
+        var(--accent) calc(100% - 1.5px)
+      );
+    }
+    .scope.is-drawn .sweep {
+      animation: sweep var(--sweep-ms) linear forwards;
+    }
+    @keyframes sweep {
+      0% {
+        transform: translateX(-100%);
+        opacity: 1;
+      }
+      92% {
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(0);
+        opacity: 0;
+      }
     }
 
     .hit {
