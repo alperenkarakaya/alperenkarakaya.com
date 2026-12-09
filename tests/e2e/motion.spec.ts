@@ -92,3 +92,21 @@ test.describe('reduced motion', () => {
     expect(await btn.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe('none');
   });
 });
+
+test('journey hover highlights one segment and clears on empty space', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/');
+  await page.locator('[data-scope]').scrollIntoViewIfNeeded();
+  const bsh = await page.locator('.hit[data-id="bsh"]').boundingBox();
+  const plot = await page.locator('[data-plot]').boundingBox();
+  expect(bsh && plot).toBeTruthy();
+  if (!bsh || !plot) return;
+  await page.mouse.move(bsh.x + bsh.width / 2, bsh.y + bsh.height / 2);
+  await expect(page.locator('.seg[data-id="bsh"]')).toHaveAttribute('data-hover', '');
+  expect(
+    await page.locator('.seg[data-id="google"]').evaluate((el) => Number(getComputedStyle(el).opacity)),
+  ).toBeLessThan(1);
+  await page.mouse.move(plot.x + 140, bsh.y + bsh.height / 2, { steps: 5 });
+  await expect(page.locator('[data-scope] [data-hover]')).toHaveCount(0);
+  await expect(page.locator('.readout__date')).toHaveText(/\w{3} \d{4}|Earlier/);
+});

@@ -431,15 +431,20 @@ const yearOf = (e: Entry) =>
       }
     });
 
-    // Hover a segment or its label to preview the highlight.
-    scope?.addEventListener('pointerover', (e) => {
-      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
+    // Hover a segment or its label to preview the highlight. Tracked on pointermove as well as
+    // pointerover, so the state can't go stale when content scrolls under a resting pointer.
+    let hovered: string | undefined;
+    const hoverFrom = (target: EventTarget | null) => {
+      const id = (target as Element | null)?.closest<HTMLElement>('[data-id]')?.dataset.id;
+      if (id === hovered || !scope) return;
+      hovered = id;
       for (const el of scope.querySelectorAll<HTMLElement>('[data-id]'))
-        el.toggleAttribute('data-hover', el.dataset.id === id);
-    });
-    scope?.addEventListener('pointerleave', () => {
-      for (const el of scope.querySelectorAll<HTMLElement>('[data-hover]')) el.removeAttribute('data-hover');
-    });
+        el.toggleAttribute('data-hover', id !== undefined && el.dataset.id === id);
+    };
+    scope?.addEventListener('pointerover', (e) => hoverFrom(e.target));
+    scope?.addEventListener('pointermove', (e) => hoverFrom(e.target));
+    scope?.addEventListener('pointerleave', () => hoverFrom(null));
+    window.addEventListener('scroll', () => hoverFrom(null), { passive: true });
 
     wide.addEventListener('change', render);
     narrow.addEventListener('change', render);

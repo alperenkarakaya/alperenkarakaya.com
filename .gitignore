@@ -13,6 +13,7 @@ dist/
 test-results/
 playwright-report/
 tests/visual/__screenshots__/
+tests/visual/__recordings__/
 .lighthouseci/
 
 # Env / OS
