@@ -80,14 +80,14 @@ type Entry = CollectionEntry<'experience'>;
 const dateText = (e: Entry) =>
   e.data.start
     ? `${formatYearMonth(e.data.start)} – ${formatYearMonth(e.data.end) ?? 'now'}`
-    : (e.data.durationNote ?? null);
+    : (e.data.dateLabel ?? null);
 const channelOf = (e: Entry) => (e.data.kind === 'program' ? 'CH2' : 'CH1');
 const yearOf = (e: Entry) =>
   e.data.start
     ? e.data.start.slice(0, 4) === e.data.end?.slice(0, 4)
       ? e.data.start.slice(0, 4)
       : `${e.data.start.slice(0, 4)}–${e.data.end?.slice(0, 4) ?? 'now'}`
-    : (e.data.durationNote ?? '');
+    : (e.data.dateLabel ?? '');
 ---
 
 <section class="journey section" id="journey" aria-labelledby="journey-title" data-journey>

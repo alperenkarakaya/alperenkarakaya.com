@@ -9,9 +9,11 @@
   kind: independent
   mode: null
   location: null
-  start: null # TODO(alperen): start year/month (Q7)
-  end: null # TODO(alperen): end year/month (Q7)
-  durationNote: ~2 years
+  # Late 2021 to late 2023, alongside the first years of the degree. Months unknown, so it has
+  # no start/end and sits in the journey's Earlier zone, overlapping the education start.
+  start: null
+  end: null
+  dateLabel: 2021 – 2023
   era: web3
   waveform: noise
   summary: Analyzed NFT market trends, managed communities and coordinated remote teams.
@@ -19,7 +21,7 @@
     - Did market analysis for the White Rabbit NFT community.
     - Handled partnerships for PlanetSly.
     - Coordinated remote teams as project lead.
-  pending: 'TODO(alperen): Web3 start and end year, and whether to keep the White Rabbit and PlanetSly names.'
+  # White Rabbit and PlanetSly: text mentions only, no images or logos.
   order: 1
   copyStatus: draft
 

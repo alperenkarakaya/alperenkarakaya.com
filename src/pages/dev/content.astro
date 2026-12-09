@@ -124,7 +124,7 @@ const dates = (start: string | null, end: string | null, note?: string) => {
               <p class="meta">
                 <TodoText
                   text={dates(e.data.start, e.data.end)}
-                  missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
+                  missing={`dates${e.data.dateLabel ? ` (${e.data.dateLabel})` : ''}`}
                 />
                 {[e.data.mode, e.data.location].filter(Boolean).length > 0 && (
                   <span>, {[e.data.mode, e.data.location].filter(Boolean).join(', ')}</span>

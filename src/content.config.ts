@@ -69,7 +69,8 @@ const experience = defineCollection({
     start: yearMonth,
     end: yearMonth,
     /** Free-text duration when dates are unknown, e.g. "~2 years". */
-    durationNote: z.string().optional(),
+    /** Shown instead of dates when only years are known (entry stays off the dated axis). */
+    dateLabel: z.string().optional(),
     /** Journey placement. Entries without dates or era stay off the journey trace until known. */
     era: z.enum(['web3', 'enterprise', 'ai']).nullable().default(null),
     /** Journey trace shape for this segment. */
