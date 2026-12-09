@@ -35,7 +35,7 @@ const faces = [
 <BaseLayout title="Styleguide" description="Design system reference for alperenkarakaya.com." noindex>
   <div class="container sg">
     <header class="sg-intro">
-      <p class="label">Rev 0 · Design system</p>
+      <p class="label">Design system, revision 0</p>
       <h1>Styleguide</h1>
       <p class="lead muted">
         Tokens, type and primitives. Switch theme in the header to see the other palette.
@@ -44,7 +44,7 @@ const faces = [
 
     <!-- 1. Display face decision -->
     <section aria-labelledby="faces" class="sg-section">
-      <p class="label">01 · Typefaces</p>
+      <p class="label">Typefaces</p>
       <h2 id="faces">Typefaces</h2>
       <p class="muted prose">
         Display, text and mono (JetBrains Mono, for labels and readouts). Each specimen is set in its own
@@ -75,7 +75,7 @@ const faces = [
               <span style="font-weight:700">Aa 700</span>
               <span style="font-weight:800">Aa 800</span>
             </p>
-            <p class="face__nums tabular">2021 → 2024 → 2025 → 2026 · 0123456789</p>
+            <p class="face__nums tabular">2021, 2024, 2025, 2026 and 0123456789</p>
           </article>
         ))}
       </div>
@@ -83,7 +83,7 @@ const faces = [
 
     <!-- 2. Type scale -->
     <section aria-labelledby="type" class="sg-section">
-      <p class="label">02 · Type</p>
+      <p class="label">Type</p>
       <h2 id="type">Type scale</h2>
       <p class="muted prose">Fluid from 320px to 1440px. Ratio 1.2 to 1.333, base 17px to 19px.</p>
       <ol role="list" class="scale">
@@ -116,7 +116,7 @@ const faces = [
 
     <!-- 3. Colour -->
     <section aria-labelledby="colour" class="sg-section">
-      <p class="label">03 · Colour</p>
+      <p class="label">Colour</p>
       <h2 id="colour">Colour tokens</h2>
       <ul role="list" class="swatches">
         {colorTokens.map((t) => (
@@ -161,7 +161,7 @@ const faces = [
 
     <!-- 4. Space -->
     <section aria-labelledby="space" class="sg-section">
-      <p class="label">04 · Space</p>
+      <p class="label">Space</p>
       <h2 id="space">Space scale</h2>
       <ol role="list" class="spaces">
         {spaces.map((s) => (
@@ -175,12 +175,12 @@ const faces = [
 
     <!-- 5. Primitives -->
     <section aria-labelledby="prims" class="sg-section">
-      <p class="label">05 · Primitives</p>
+      <p class="label">Primitives</p>
       <h2 id="prims">Primitives</h2>
       <div class="prims">
         <div class="prim">
           <p class="label">Channel label</p>
-          <p class="label">CH2 · Journey</p>
+          <p class="channel">CH2</p>
         </div>
         <div class="prim">
           <p class="label">Copy email</p>
@@ -189,7 +189,7 @@ const faces = [
         <div class="prim">
           <p class="label">Card</p>
           <div class="card">
-            <p class="label">U1 · Bootcamp project</p>
+            <p class="label">Bootcamp project</p>
             <p class="card__title">KOBI Assistant</p>
             <p class="muted">CrewAI stock tracking for small businesses.</p>
           </div>
@@ -201,7 +201,7 @@ const faces = [
         <div class="prim">
           <p class="label">Motion tokens</p>
           <p class="mono muted">
-            micro 120ms · ui 200ms · layout 320ms
+            micro 120ms, ui 200ms, layout 320ms
             <br />
             ease-out (.2,0,0,1)
           </p>

@@ -9,14 +9,14 @@
     color-scheme: light dark;
 
     /* ---------- Colour ---------- */
-    --bg: light-dark(oklch(97.6% 0.006 85), oklch(16.5% 0.008 255));
-    --surface: light-dark(oklch(99.2% 0.004 85), oklch(20.5% 0.009 255));
-    --surface-sunken: light-dark(oklch(95.2% 0.007 85), oklch(14.2% 0.008 255));
+    --bg: light-dark(oklch(97.6% 0.006 85), oklch(23% 0.02 252));
+    --surface: light-dark(oklch(99.2% 0.004 85), oklch(26.5% 0.021 252));
+    --surface-sunken: light-dark(oklch(95.2% 0.007 85), oklch(20.5% 0.019 252));
     --ink: light-dark(oklch(22% 0.012 255), oklch(94% 0.008 85));
-    --ink-muted: light-dark(oklch(47% 0.012 255), oklch(72% 0.01 255));
-    --line: light-dark(oklch(88% 0.008 85), oklch(30% 0.01 255));
-    --line-strong: light-dark(oklch(62% 0.012 85), oklch(52% 0.012 255));
-    --grid: light-dark(oklch(93% 0.006 85), oklch(22% 0.008 255));
+    --ink-muted: light-dark(oklch(47% 0.012 255), oklch(76% 0.014 252));
+    --line: light-dark(oklch(88% 0.008 85), oklch(34% 0.02 252));
+    --line-strong: light-dark(oklch(62% 0.012 85), oklch(58% 0.02 252));
+    --grid: light-dark(oklch(93% 0.006 85), oklch(27.5% 0.02 252));
 
     /* Signature accent: Phosphor Amber */
     --accent: light-dark(oklch(60% 0.15 58), oklch(81% 0.15 75));
@@ -49,7 +49,6 @@
     --leading-tight: 1.1;
     --leading-display: 1.04;
     --tracking-display: -0.02em;
-    --tracking-label: 0.06em;
     --measure: 66ch;
 
     /* ---------- Space (fluid, 4px base) ---------- */
