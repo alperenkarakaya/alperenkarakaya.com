@@ -8,7 +8,8 @@ en:
     intro: Two channels. CH1 is where I worked. CH2 is the programs and academies that pushed me further. Pick any segment to read it.
     ch1: Experience
     ch2: Programs & Academies
-    leadIn: Before engineering
+    leadIn: Earlier
+    certificate: Certificate
     education: Electrical & Electronics Engineering, Istanbul University-Cerrahpaşa
     listLabel: Journey entries, oldest first
     caseStudy: 'Case study:'

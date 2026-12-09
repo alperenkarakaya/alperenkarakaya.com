@@ -2,12 +2,15 @@
 /**
  * Journey: CH1 (Experience) and CH2 (Programs & Academies) as scope lanes.
  *
- * Accessibility / progressive enhancement:
- * - The entry list (<nav>) and the entry <article>s carry all content and work without JS.
- * - The scope chart is a visual layer (aria-hidden). Its segments are links to the same articles,
- *   so mouse users can click shapes; keyboard and screen-reader users use the list.
- * - With JS on wide screens, the articles become a master-detail panel with previous/next.
- * - Every segment has a static shape and a visible label; the draw-in is decoration only.
+ * Layouts (all built from the same markup, content always in the DOM):
+ * - No JS: chart (≥ 48rem), entry list and every entry expanded.
+ * - ≥ 64rem: list + one detail panel with previous/next.
+ * - 48–64rem: chart, list, entries expanded.
+ * - < 48rem: no chart, no separate list; entries become an accordion (first one open).
+ *
+ * The chart is a visual layer (aria-hidden). Its segments link to the same entries; keyboard
+ * and screen-reader users use the list / accordion. Every segment has a static shape and a
+ * visible label; the draw-in is decoration only.
  */
 import type { CollectionEntry } from 'astro:content';
 import { buildJourney, LEAD_IN, TRACK_H, WIDTH, type Segment } from '../../lib/journey';
@@ -24,6 +27,7 @@ interface Props {
     ch1: string;
     ch2: string;
     leadIn: string;
+    certificate: string;
     education: string;
     listLabel: string;
     caseStudy: string;
@@ -35,26 +39,28 @@ interface Props {
 const { entries, projects, education, copy } = Astro.props;
 const now = new Date();
 const axisEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-const model = buildJourney(entries, { axisStart: '2021-09', axisEnd, education });
+const model = buildJourney(entries, { axisStart: '2024-01', axisEnd, education });
 
 const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(3)}%`;
 const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.title ?? id;
 
-/** Greedy label rows per track, sized for a ~1000px track (desktop only). */
-const CHAR = 7.4;
+/**
+ * Greedy label rows per track. Widths are in chart units, sized for the narrowest track that
+ * shows labels (1024px viewport, about 0.74px per unit), so they can't collide on wider screens.
+ */
+const CHAR = 10;
+const PAD = 14;
 function labelRows(segs: Segment[]) {
   const rows: number[] = [];
   return segs.map((s) => {
-    const w = s.short.length * CHAR + 10;
-    // Labels that would run past the right edge are anchored to the segment's end instead.
+    const w = s.short.length * CHAR + PAD;
     const alignEnd = s.x0 + w > WIDTH;
     const start = alignEnd ? s.x1 - w : s.x0;
-    const end = start + w;
     let row = rows.findIndex((r) => r <= start);
     if (row === -1) {
       row = rows.length;
-      rows.push(end);
-    } else rows[row] = end;
+      rows.push(start + w);
+    } else rows[row] = start + w;
     return { seg: s, row, alignEnd };
   });
 }
@@ -69,15 +75,19 @@ const lanes = model.channels.map((c) => ({
   }),
 }));
 
-const dateText = (e: CollectionEntry<'experience'>) =>
-  e.data.start ? `${formatYearMonth(e.data.start)} – ${formatYearMonth(e.data.end) ?? 'now'}` : null;
-const channelOf = (e: CollectionEntry<'experience'>) => (e.data.kind === 'program' ? 'CH2' : 'CH1');
-const yearOf = (e: CollectionEntry<'experience'>) =>
+type Entry = CollectionEntry<'experience'>;
+/** Dates if known; otherwise the duration note. Unknown dates are flagged by the entry's `pending`. */
+const dateText = (e: Entry) =>
+  e.data.start
+    ? `${formatYearMonth(e.data.start)} – ${formatYearMonth(e.data.end) ?? 'now'}`
+    : (e.data.durationNote ?? null);
+const channelOf = (e: Entry) => (e.data.kind === 'program' ? 'CH2' : 'CH1');
+const yearOf = (e: Entry) =>
   e.data.start
     ? e.data.start.slice(0, 4) === e.data.end?.slice(0, 4)
       ? e.data.start.slice(0, 4)
       : `${e.data.start.slice(0, 4)}–${e.data.end?.slice(0, 4) ?? 'now'}`
-    : (e.data.durationNote ?? 'Undated');
+    : (e.data.durationNote ?? '');
 ---
 
 <section class="journey section" id="journey" aria-labelledby="journey-title" data-journey>
@@ -101,8 +111,8 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
                   {model.ticks.map((t) => (
                     <line x1={t.x} x2={t.x} y1="0" y2={TRACK_H} class="grid" />
                   ))}
-                  <line x1={LEAD_IN} x2={LEAD_IN} y1="4" y2={TRACK_H - 4} class="lead-in" />
-                  <line x1="0" x2={WIDTH} y1={TRACK_H / 2} y2={TRACK_H / 2} class="baseline" />
+                  <line x1="0" x2={LEAD_IN - 9} y1={TRACK_H / 2} y2={TRACK_H / 2} class="baseline" />
+                  <line x1={LEAD_IN + 9} x2={WIDTH} y1={TRACK_H / 2} y2={TRACK_H / 2} class="baseline" />
                   {track.segs.map((s) => (
                     <path
                       d={s.path}
@@ -113,11 +123,13 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
                     />
                   ))}
                 </svg>
+                <span class="break" style={`left: ${pct(LEAD_IN)}`} />
                 {track.segs.map((s) => (
                   <a
                     class="hit"
                     href={`#j-${s.id}`}
                     data-id={s.id}
+                    title={s.title}
                     tabindex="-1"
                     style={`left: ${pct(s.x0)}; width: ${pct(s.x1 - s.x0)}`}
                   />
@@ -128,6 +140,7 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
                       class="seg-label"
                       href={`#j-${seg.id}`}
                       data-id={seg.id}
+                      title={seg.title}
                       tabindex="-1"
                       style={
                         alignEnd
@@ -151,12 +164,20 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
             <span class="label">Education</span>
           </div>
           <div class="lane__body">
+            {model.education.x0 < LEAD_IN && (
+              <div
+                class="edu edu--early"
+                style={`left: ${pct(model.education.x0)}; width: ${pct(LEAD_IN - 9 - model.education.x0)}`}
+              />
+            )}
             <div
               class="edu"
-              style={`left: ${pct(model.education.x0)}; width: ${pct(model.education.x1 - model.education.x0)}`}
+              title={copy.education}
+              style={`left: ${pct(Math.max(model.education.x0, LEAD_IN + 9))}; width: ${pct(model.education.x1 - Math.max(model.education.x0, LEAD_IN + 9))}`}
             >
               <span>{copy.education}</span>
             </div>
+            <span class="break break--short" style={`left: ${pct(LEAD_IN)}`} />
           </div>
         </div>
       )}
@@ -167,8 +188,12 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
           <span class="axis__lead" style={`width: ${pct(LEAD_IN)}`}>
             {copy.leadIn}
           </span>
+          <span class="break break--axis" style={`left: ${pct(LEAD_IN)}`}></span>
           {model.ticks.map((t) => (
-            <span class="axis__tick" style={`left: ${pct(t.x)}`}>
+            <span
+              class:list={['axis__tick', { 'axis__tick--start': t.x <= LEAD_IN }]}
+              style={`left: ${pct(t.x)}`}
+            >
               {t.label}
             </span>
           ))}
@@ -183,7 +208,7 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
             <li>
               <a href={`#j-${e.id}`} data-id={e.id}>
                 <span class="channel">{channelOf(e)}</span>
-                <span class="journey__list-name">{e.data.short}</span>
+                <span class="journey__list-name">{e.data.org}</span>
                 <span class="journey__list-year">{yearOf(e)}</span>
               </a>
             </li>
@@ -191,58 +216,68 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
         </ol>
       </nav>
 
-      <div class="journey__panels" aria-live="polite">
+      <div class="journey__panels">
         {model.entries.map((e, i) => (
           <article class="entry" id={`j-${e.id}`} data-id={e.id} aria-labelledby={`j-${e.id}-title`}>
-            <p class="entry__channel">
-              <span class="channel">{channelOf(e)}</span>{' '}
-              <span class="label">{channelOf(e) === 'CH1' ? copy.ch1 : copy.ch2}</span>
-            </p>
-            <h3 id={`j-${e.id}-title`}>
-              {e.data.org}
-              {e.data.orgLocal && <span class="entry__local"> ({e.data.orgLocal})</span>}
+            <h3 class="entry__toggle-h" hidden>
+              <button
+                type="button"
+                class="entry__toggle"
+                aria-expanded="true"
+                aria-controls={`j-${e.id}-body`}
+              >
+                <span class="channel">{channelOf(e)}</span>
+                <span class="entry__toggle-name">{e.data.org}</span>
+                <span class="journey__list-year">{yearOf(e)}</span>
+              </button>
             </h3>
-            <p class="entry__meta">
-              {e.data.role && <span>{e.data.role}</span>}
-              <span>
-                <TodoText
-                  text={dateText(e)}
-                  missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
-                />
-              </span>
-              {e.data.mode && <span>{e.data.mode}</span>}
-            </p>
-            <p class="entry__summary">
-              <TodoText text={e.data.summary} />
-            </p>
-            <ul class="entry__highlights">
-              {e.data.highlights.map((h) => (
-                <li>
-                  <TodoText text={h} />
-                </li>
-              ))}
-            </ul>
-            {e.data.pending && (
-              <p>
-                <TodoText text={e.data.pending} />
+            <div class="entry__body" id={`j-${e.id}-body`}>
+              <p class="entry__channel">
+                <span class="channel">{channelOf(e)}</span>{' '}
+                <span class="label">{channelOf(e) === 'CH1' ? copy.ch1 : copy.ch2}</span>
+                {e.data.certificate && <span class="tag">{copy.certificate}</span>}
               </p>
-            )}
-            {e.data.projects.length > 0 && (
-              <ul role="list" class="entry__cases">
-                {e.data.projects.map((p) => (
+              <h3 id={`j-${e.id}-title`}>
+                {e.data.org}
+                {e.data.orgLocal && <span class="entry__local"> ({e.data.orgLocal})</span>}
+              </h3>
+              <p class="entry__meta">
+                {e.data.role && <span>{e.data.role}</span>}
+                {dateText(e) && <span>{dateText(e)}</span>}
+                {e.data.mode && <span>{e.data.mode}</span>}
+              </p>
+              <p class="entry__summary">
+                <TodoText text={e.data.summary} />
+              </p>
+              <ul class="entry__highlights">
+                {e.data.highlights.map((h) => (
                   <li>
-                    {copy.caseStudy} <a href={`#p-${p.id}`}>{titleOf(p.id)}</a>
+                    <TodoText text={h} />
                   </li>
                 ))}
               </ul>
-            )}
-            <div class="entry__nav" hidden>
-              <button type="button" data-step="-1" disabled={i === 0}>
-                {copy.previous}
-              </button>
-              <button type="button" data-step="1" disabled={i === model.entries.length - 1}>
-                {copy.next}
-              </button>
+              {e.data.pending && (
+                <p>
+                  <TodoText text={e.data.pending} />
+                </p>
+              )}
+              {e.data.projects.length > 0 && (
+                <ul role="list" class="entry__cases">
+                  {e.data.projects.map((p) => (
+                    <li>
+                      {copy.caseStudy} <a href={`#p-${p.id}`}>{titleOf(p.id)}</a>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              <div class="entry__nav" hidden>
+                <button type="button" data-step="-1" disabled={i === 0}>
+                  {copy.previous}
+                </button>
+                <button type="button" data-step="1" disabled={i === model.entries.length - 1}>
+                  {copy.next}
+                </button>
+              </div>
             </div>
           </article>
         ))}
@@ -260,20 +295,31 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
     const articles = [...root.querySelectorAll<HTMLElement>('article.entry')];
     const ids = articles.map((a) => a.dataset.id ?? '');
     const wide = window.matchMedia('(min-width: 64rem)');
+    const narrow = window.matchMedia('(max-width: 47.99rem)');
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let active = ids[0] ?? '';
+    // Accordion state (narrow screens): first entry open.
+    const open = new Set(ids.slice(0, 1));
 
     const render = () => {
-      const enhanced = wide.matches;
-      root.toggleAttribute('data-enhanced', enhanced);
+      const mode = wide.matches ? 'panel' : narrow.matches ? 'accordion' : 'list';
+      root.dataset.mode = mode;
       for (const a of articles) {
-        a.hidden = enhanced && a.dataset.id !== active;
+        const id = a.dataset.id ?? '';
+        const toggle = a.querySelector<HTMLButtonElement>('.entry__toggle');
+        const body = a.querySelector<HTMLElement>('.entry__body');
         const nav = a.querySelector<HTMLElement>('.entry__nav');
-        if (nav) nav.hidden = !enhanced;
+        a.hidden = mode === 'panel' && id !== active;
+        if (toggle?.parentElement) {
+          toggle.parentElement.hidden = mode !== 'accordion';
+          toggle.setAttribute('aria-expanded', String(mode !== 'accordion' || open.has(id)));
+        }
+        if (body) body.hidden = mode === 'accordion' && !open.has(id);
+        if (nav) nav.hidden = mode !== 'panel';
       }
       for (const el of root.querySelectorAll<HTMLElement>('[data-id]')) {
         if (el.tagName === 'ARTICLE') continue;
-        const on = enhanced && el.dataset.id === active;
+        const on = mode === 'panel' && el.dataset.id === active;
         el.toggleAttribute('data-active', on);
         if (el.closest('.journey__list')) {
           if (on) el.setAttribute('aria-current', 'true');
@@ -282,24 +328,29 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       }
     };
 
-    const select = (id: string, focusPanel = false) => {
+    const select = (id: string) => {
       if (!ids.includes(id)) return;
       active = id;
       render();
-      if (focusPanel)
-        articles
-          .find((a) => a.dataset.id === id)
-          ?.querySelector('h3')
-          ?.focus();
     };
 
     root.addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
+      const toggle = target.closest<HTMLButtonElement>('.entry__toggle');
+      if (toggle) {
+        const id = toggle.closest<HTMLElement>('article')?.dataset.id ?? '';
+        if (open.has(id)) open.delete(id);
+        else open.add(id);
+        render();
+        return;
+      }
       const step = target.closest<HTMLButtonElement>('button[data-step]');
       if (step) {
         const next = ids[ids.indexOf(active) + Number(step.dataset.step)];
-        if (next) select(next);
-        root.querySelector<HTMLElement>(`.journey__list a[data-id="${next}"]`)?.focus();
+        if (next) {
+          select(next);
+          root.querySelector<HTMLElement>(`.journey__list a[data-id="${next}"]`)?.focus();
+        }
         return;
       }
       const link = target.closest<HTMLAnchorElement>('a[data-id]');
@@ -319,8 +370,8 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       for (const el of scope.querySelectorAll<HTMLElement>('[data-hover]')) el.removeAttribute('data-hover');
     });
 
-    for (const a of articles) a.querySelector('h3')?.setAttribute('tabindex', '-1');
     wide.addEventListener('change', render);
+    narrow.addEventListener('change', render);
     render();
 
     // One orchestrated moment: draw the traces in chronological order when first seen.
@@ -365,6 +416,11 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       border: 1px solid var(--line);
       border-radius: var(--radius);
     }
+    @media (max-width: 47.99rem) {
+      .scope {
+        display: none;
+      }
+    }
     .lane {
       display: grid;
       grid-template-columns: var(--label-col) minmax(0, 1fr);
@@ -397,17 +453,37 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
-    .lead-in {
-      stroke: var(--line-strong);
-      stroke-width: 1;
-      stroke-dasharray: 3 4;
-      vector-effect: non-scaling-stroke;
-    }
     .baseline {
       stroke: var(--line);
       stroke-width: 1;
       vector-effect: non-scaling-stroke;
     }
+
+    /* Engineering-drawing axis break: two parallel slashes across the baseline. */
+    .break {
+      position: absolute;
+      inset-block-start: calc(2rem - 0.55rem);
+      inline-size: 0.9rem;
+      block-size: 1.1rem;
+      transform: translateX(-50%);
+      background:
+        linear-gradient(
+          115deg,
+          transparent calc(30% - 0.75px),
+          var(--line-strong) calc(30% - 0.75px) calc(30% + 0.75px),
+          transparent calc(30% + 0.75px) calc(70% - 0.75px),
+          var(--line-strong) calc(70% - 0.75px) calc(70% + 0.75px),
+          transparent calc(70% + 0.75px)
+        ),
+        var(--surface-sunken);
+    }
+    .break--short {
+      inset-block-start: 0.45rem;
+    }
+    .break--axis {
+      inset-block-start: 0.15rem;
+    }
+
     .seg {
       fill: none;
       stroke: var(--ink);
@@ -439,7 +515,6 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       inset-block: 0 auto;
       block-size: 4rem;
       min-inline-size: 1.5rem;
-      transform: translateX(min(0px, (100% - 1.5rem) / 2));
       cursor: pointer;
     }
     .labels {
@@ -494,7 +569,15 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       position: absolute;
       transform: translateX(-50%);
     }
+    /* The first year sits on the axis break, so its label starts just after the break. */
+    .axis__tick--start {
+      transform: translateX(0.6rem);
+    }
+    .edu--early {
+      border-inline-start: 0;
+    }
 
+    /* Tablet: chart without lane names and segment labels (the list carries them). */
     @media (max-width: 63.99rem) {
       .scope {
         --label-col: 3rem;
@@ -503,9 +586,6 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       .labels,
       .edu span {
         display: none;
-      }
-      .axis__lead {
-        font-size: 0;
       }
     }
 
@@ -525,18 +605,20 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       display: grid;
       border-block-start: 1px solid var(--line);
     }
-    .journey__list a {
+    .journey__list a,
+    .entry__toggle {
       display: grid;
       grid-template-columns: 2.75rem 1fr auto;
       gap: var(--space-2xs);
       align-items: baseline;
-      padding: var(--space-2xs) var(--space-2xs);
+      padding: var(--space-2xs);
       min-block-size: 2.75rem;
       border-block-end: 1px solid var(--line);
       border-inline-start: 2px solid transparent;
       text-decoration: none;
     }
-    .journey__list a:hover {
+    .journey__list a:hover,
+    .entry__toggle:hover {
       background: var(--accent-wash);
     }
     .journey__list a[aria-current] {
@@ -547,26 +629,82 @@ const yearOf = (e: CollectionEntry<'experience'>) =>
       color: var(--ink-muted);
       font-size: var(--step-n1);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    /* In accordion mode the toggles are the list. */
+    [data-mode='accordion'] .journey__list {
+      display: none;
     }
 
     .journey__panels {
       display: grid;
       gap: var(--space-xl);
     }
+    [data-mode='accordion'] .journey__panels {
+      gap: 0;
+      border-block-start: 1px solid var(--line);
+    }
     .entry {
       display: grid;
-      gap: var(--space-xs);
       align-content: start;
       max-inline-size: var(--measure);
     }
     .entry[hidden] {
       display: none;
     }
-    .entry h3 {
-      font-size: var(--step-2);
+    .entry__toggle {
+      inline-size: 100%;
+      text-align: start;
+      background: none;
+      border-block-start: 0;
+      border-inline-end: 0;
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
     }
-    .entry h3:focus {
-      outline: none;
+    .entry__toggle[aria-expanded='true'] {
+      border-inline-start-color: var(--accent);
+    }
+    .entry__toggle-name {
+      font-weight: 600;
+    }
+    .entry__body {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .entry__body[hidden] {
+      display: none;
+    }
+    [data-mode='accordion'] .entry__body {
+      padding: var(--space-s) var(--space-2xs) var(--space-l);
+      border-block-end: 1px solid var(--line);
+    }
+    /* In accordion mode the toggle heading replaces the body heading. */
+    [data-mode='accordion'] .entry__body h3 {
+      display: none;
+    }
+    .entry__toggle-h {
+      font: inherit;
+      letter-spacing: normal;
+    }
+    .entry__toggle-h[hidden] {
+      display: none;
+    }
+    .entry__channel {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: var(--space-3xs) var(--space-2xs);
+    }
+    .tag {
+      font-size: var(--step-n1);
+      padding-inline: 0.5em;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      color: var(--ink-muted);
+    }
+    .entry__body h3 {
+      font-size: var(--step-2);
     }
     .entry__local {
       font-family: var(--font-text);

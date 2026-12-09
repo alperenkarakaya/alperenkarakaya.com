@@ -3,8 +3,9 @@
  * Pure and deterministic so the build output (and the no-JS view) is the full picture.
  *
  * Layout in a 1000-unit wide coordinate space:
- *   [0 .. LEAD_IN)  undated lead-in zone ("before engineering")
- *   [LEAD_IN .. 1000] time axis from AXIS_START to the current month
+ *   [0 .. LEAD_IN)   "earlier" zone, before an axis break: undated entries and anything
+ *                    that started before the axis (e.g. the education start)
+ *   [LEAD_IN .. 1000] linear time axis from axisStart to axisEnd
  */
 import type { CollectionEntry } from 'astro:content';
 
@@ -13,6 +14,8 @@ export type Waveform = 'noise' | 'square' | 'rise' | 'carrier' | 'blip';
 
 export const WIDTH = 1000;
 export const LEAD_IN = 120;
+/** Where things that began before the axis start are drawn (inside the earlier zone). */
+const EARLY_X = 30;
 export const TRACK_H = 64;
 const MID = TRACK_H / 2;
 const AMP = 20;
@@ -25,6 +28,8 @@ const toMonth = (ym: string) => {
 export interface Segment {
   id: string;
   short: string;
+  /** Full name, for tooltips. */
+  title: string;
   channel: 'CH1' | 'CH2';
   waveform: Waveform;
   x0: number;
@@ -142,7 +147,7 @@ export function buildJourney(
 ): JourneyModel {
   const a0 = toMonth(opts.axisStart);
   const a1 = toMonth(opts.axisEnd) + 1;
-  const xOf = (m: number) => LEAD_IN + ((m - a0) / (a1 - a0)) * (WIDTH - LEAD_IN);
+  const xOf = (m: number) => (m < a0 ? EARLY_X : LEAD_IN + ((m - a0) / (a1 - a0)) * (WIDTH - LEAD_IN));
 
   // Which entries go on the journey: anything dated, plus undated independent/work entries
   // as a lead-in (programs need dates to be placed honestly).
@@ -189,6 +194,7 @@ export function buildJourney(
     segments.push({
       id: e.id,
       short: e.data.short,
+      title: e.data.org,
       channel,
       waveform,
       x0,

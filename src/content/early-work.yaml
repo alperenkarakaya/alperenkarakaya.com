@@ -5,9 +5,3 @@
   year: 2024
   link: https://github.com/alperenkarakaya/portfolio-site
   order: 1
-- id: alpbank
-  title: AlpBank
-  summary: A banking simulation web app that processes inputs against real-time currency data.
-  year: null # TODO(alperen): year
-  link: null # TODO(alperen): repo or demo, if any
-  order: 2

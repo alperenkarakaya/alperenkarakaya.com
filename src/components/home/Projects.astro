@@ -1,5 +1,7 @@
 ---
 /**
+ * Null facts are hidden (null = not applicable, e.g. team: null means solo); only an explicit
+ * TODO(alperen) string renders as a TODO marker.
  * Projects: featured ones as full rows, the rest compact. Every project has an anchor (#p-id)
  * so journey entries can point to it until case-study pages exist.
  */
@@ -51,18 +53,22 @@ const others = projects.filter((p) => !p.data.featured);
                 <TodoText text={p.data.role} />
               </dd>
             </div>
-            <div>
-              <dt class="label">Team</dt>
-              <dd>
-                <TodoText text={p.data.team} missing="team size" />
-              </dd>
-            </div>
-            <div>
-              <dt class="label">When</dt>
-              <dd>
-                <TodoText text={p.data.period} missing="period" />
-              </dd>
-            </div>
+            {p.data.team && (
+              <div>
+                <dt class="label">Team</dt>
+                <dd>
+                  <TodoText text={p.data.team} />
+                </dd>
+              </div>
+            )}
+            {p.data.period && (
+              <div>
+                <dt class="label">When</dt>
+                <dd>
+                  <TodoText text={p.data.period} />
+                </dd>
+              </div>
+            )}
             <div class="project__stack">
               <dt class="label">Stack</dt>
               <dd>{p.data.stack.join(', ')}</dd>
@@ -94,7 +100,6 @@ const others = projects.filter((p) => !p.data.featured);
         <li>
           {w.data.link ? <a href={w.data.link}>{w.data.title}</a> : w.data.title}
           {w.data.year ? ` (${w.data.year})` : ''}. {w.data.summary}{' '}
-          {!w.data.year && <TodoText text={null} missing="year" />}
         </li>
       ))}
     </ul>

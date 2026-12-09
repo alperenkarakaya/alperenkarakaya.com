@@ -54,8 +54,10 @@ const experience = defineCollection({
   schema: z.object({
     /** Organisation or program as shown on the site (program names, not "Intern, Google"). */
     org: z.string(),
-    /** Short name for tight spaces such as journey labels. */
+    /** Short label for the journey chart; the full `org` name is used everywhere else. */
     short: z.string(),
+    /** Program that also issued a certificate (shown as a tag on the journey entry). */
+    certificate: z.boolean().default(false),
     /** Local-language name of the organisation or program, if useful. */
     orgLocal: z.string().optional(),
     /** Optional role title. Omitted where the program name says it all. */
@@ -96,6 +98,7 @@ const home = defineCollection({
       ch1: z.string(),
       ch2: z.string(),
       leadIn: z.string(),
+      certificate: z.string(),
       education: z.string(),
       listLabel: z.string(),
       caseStudy: z.string(),
@@ -118,6 +121,7 @@ const projects = defineCollection({
     /** Where it was built: event, program or "Personal project". */
     context: z.string(),
     role: z.string(),
+    /** null = solo / not applicable (the Team row is hidden); unknown = a TODO(alperen) string. */
     team: z.string().nullable(),
     period: z.string().nullable(),
     stack: z.array(z.string()).min(1),

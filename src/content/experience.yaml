@@ -25,7 +25,7 @@
 
 - id: sca
   org: SCA Social & TNC Group
-  short: SCA Social & TNC
+  short: SCA
   role: null # TODO(alperen): role title (Q5)
   kind: program
   mode: null
@@ -67,7 +67,8 @@
 
 - id: google
   org: Google AI & Technology Academy
-  short: Google AI & Technology Academy
+  short: Google Academy
+  certificate: true
   orgLocal: Yapay Zeka ve Teknoloji Akademisi
   role: Artificial Intelligence Trainee
   kind: program
@@ -90,7 +91,8 @@
 
 - id: microsoft
   org: Microsoft AI Innovators
-  short: Microsoft AI Innovators
+  short: Microsoft
+  certificate: true
   role: null
   kind: program
   mode: Remote
@@ -111,7 +113,7 @@
 
 - id: mckinsey-forward
   org: McKinsey & Company, Forward Program
-  short: McKinsey Forward
+  short: McKinsey
   role: Forward Learner
   kind: program
   mode: null
@@ -126,7 +128,7 @@
 
 - id: kyb-digital-academy
   org: Kalkınma Yatırım Bankası, Digital Academy
-  short: KYB Digital Academy
+  short: KYB
   role: Participant
   kind: program
   mode: null
@@ -141,7 +143,7 @@
 
 - id: commencis-cloudcamp
   org: Commencis CloudCamp
-  short: Commencis CloudCamp
+  short: Commencis
   role: Participant
   kind: program
   mode: Online

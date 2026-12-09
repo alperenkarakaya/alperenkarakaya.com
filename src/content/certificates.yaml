@@ -1,19 +1,7 @@
 # Certificates (LinkedIn list, confirmed 2026-12-09). Commencis CloudCamp lives under Programs only.
+# Program certificates (Google AI & Technology Academy, Microsoft AI Innovators) live on their
+# journey entries (experience.yaml, `certificate: true`), not here.
 # Entries with `pending` stay off the public site until confirmed.
-- id: google-ai-academy
-  name: AI & Technology Academy
-  issuer: Google
-  year: null
-  url: null
-  topics: [AI]
-  order: 1
-- id: microsoft-ai-innovators
-  name: AI Innovators
-  issuer: Microsoft
-  year: null
-  url: null
-  topics: [AI, Azure, agents]
-  order: 2
 - id: google-project-management
   name: Project Management Professional Certificate
   issuer: Google, via Coursera
