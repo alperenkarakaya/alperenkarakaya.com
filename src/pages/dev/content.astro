@@ -12,7 +12,8 @@ import {
   assertReferences,
   formatYearMonth,
   getCertificates,
-  getExperience,
+  getPrograms,
+  getWork,
   getProfile,
   getProjects,
   getSkills,
@@ -20,7 +21,10 @@ import {
 
 await assertReferences();
 const profile = await getProfile();
-const experience = await getExperience();
+const groups = [
+  { id: 'h-experience', title: 'Experience', items: await getWork() },
+  { id: 'h-programs', title: 'Programs & Academies', items: await getPrograms() },
+];
 const projects = await Promise.all(
   (await getProjects()).map(async (p) => ({ ...p, Content: (await render(p)).Content })),
 );
@@ -102,39 +106,50 @@ const dates = (start: string | null, end: string | null, note?: string) => {
       </ul>
     </section>
 
-    <section aria-labelledby="h-journey">
-      <h2 id="h-journey">Journey</h2>
-      <ol role="list" class="entries">
-        {experience.map((e) => (
-          <li class="entry">
-            <h3>
-              {e.data.org}
-              {e.data.role && <span class="muted">, {e.data.role}</span>}
-            </h3>
-            <p class="meta">
-              <TodoText
-                text={dates(e.data.start, e.data.end)}
-                missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
-              />
-              {[e.data.mode, e.data.location].filter(Boolean).length > 0 && (
-                <span>, {[e.data.mode, e.data.location].filter(Boolean).join(', ')}</span>
+    {groups.map((g) => (
+      <section aria-labelledby={g.id}>
+        <h2 id={g.id}>{g.title}</h2>
+        <ol role="list" class="entries">
+          {g.items.map((e) => (
+            <li class="entry">
+              <h3>
+                {e.data.org}
+                {e.data.role && <span class="muted">, {e.data.role}</span>}
+              </h3>
+              <p class="meta">
+                <TodoText
+                  text={dates(e.data.start, e.data.end)}
+                  missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
+                />
+                {[e.data.mode, e.data.location].filter(Boolean).length > 0 && (
+                  <span>, {[e.data.mode, e.data.location].filter(Boolean).join(', ')}</span>
+                )}
+                <span class="muted">
+                  {e.data.era
+                    ? `, journey: ${e.data.era} era, ${e.data.waveform ?? 'no'} waveform`
+                    : ', not on the journey yet'}
+                </span>
+              </p>
+              {e.data.pending && (
+                <p class="summary">
+                  <TodoText text={e.data.pending} />
+                </p>
               )}
-              <span class="muted">
-                , era {e.data.era}, waveform {e.data.waveform}
-              </span>
-            </p>
-            <p class="summary">{e.data.summary}</p>
-            <ul class="prose">
-              {e.data.highlights.map((h) => (
-                <li>
-                  <TodoText text={h} />
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))}
-      </ol>
-    </section>
+              <p class="summary">
+                <TodoText text={e.data.summary} />
+              </p>
+              <ul class="prose">
+                {e.data.highlights.map((h) => (
+                  <li>
+                    <TodoText text={h} />
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </section>
+    ))}
 
     <section aria-labelledby="h-projects">
       <h2 id="h-projects">Projects</h2>

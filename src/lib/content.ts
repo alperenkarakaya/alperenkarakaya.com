@@ -10,6 +10,10 @@ export async function getProfile() {
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
 
 export const getExperience = async () => (await getCollection('experience')).sort(byOrder);
+/** Jobs and independent work, shown under "Experience". */
+export const getWork = async () => (await getExperience()).filter((e) => e.data.kind !== 'program');
+/** Programs, academies and bootcamps, shown under "Programs & Academies". */
+export const getPrograms = async () => (await getExperience()).filter((e) => e.data.kind === 'program');
 export const getProjects = async () => (await getCollection('projects')).sort(byOrder);
 export const getFeaturedProjects = async () => (await getProjects()).filter((p) => p.data.featured);
 export const getCertificates = async () => (await getCollection('certificates')).sort(byOrder);

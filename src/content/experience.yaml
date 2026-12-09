@@ -1,4 +1,5 @@
-# Journey entries. Google and Microsoft are shown by PROGRAM name (approved 2026-12-09).
+# Experience (kind: work / independent) and Programs & Academies (kind: program).
+# Google and Microsoft are shown by PROGRAM name (approved 2026-12-09).
 # Dates are YYYY-MM; null = unknown (renders as a TODO marker).
 # Overlapping dates become parallel lanes on the journey trace.
 - id: web3
@@ -48,6 +49,7 @@
   end: 2026-05
   era: enterprise
   waveform: square
+  pending: 'TODO(alperen): confirm title and dates from LinkedIn. The message with these answers did not arrive; current values are from the CV.'
   summary: Data transmission, distribution and integration. APIs, monitoring, and bringing AI into QA.
   highlights:
     - Worked across the data transmission, distribution and integration phases.
@@ -63,12 +65,12 @@
 
 - id: google
   org: Google AI & Technology Academy
-  role: null
+  role: Trainee
   kind: program
   mode: Remote
   location: null
   start: 2025-12
-  end: 2026-09
+  end: 2026-10
   era: ai
   waveform: rise
   summary: AI and industry training, three competitions and three team projects. I led the team in two.
@@ -98,4 +100,49 @@
     - Final project, Marketing Campaign Planner, a RAG-based tool for planning YouTube ad campaigns.
   projects: [marketing-campaign-planner]
   order: 5
+  copyStatus: draft
+
+- id: mckinsey-forward
+  org: McKinsey Forward
+  role: null
+  kind: program
+  mode: null
+  location: null
+  start: null
+  end: null
+  summary: 'TODO(alperen): one sentence on what you did in McKinsey Forward.'
+  highlights:
+    - 'TODO(alperen): dates and what the program covered.'
+  pending: 'TODO(alperen): details were in the message that did not arrive.'
+  order: 6
+  copyStatus: draft
+
+- id: kyb-digital-academy
+  org: KYB Digital Academy
+  role: null
+  kind: program
+  mode: null
+  location: null
+  start: null
+  end: null
+  summary: 'TODO(alperen): one sentence on what you did in KYB Digital Academy.'
+  highlights:
+    - 'TODO(alperen): dates and what the program covered.'
+  pending: 'TODO(alperen): details were in the message that did not arrive.'
+  order: 7
+  copyStatus: draft
+
+- id: commencis-cloudcamp
+  org: Commencis CloudCamp
+  role: null
+  kind: program
+  mode: null
+  location: null
+  start: null
+  end: null
+  summary: An AWS-focused cloud program.
+  highlights:
+    - 'TODO(alperen): dates and what you built or learned.'
+  pending: 'TODO(alperen): details were in the message that did not arrive. Should it stay in the certificates list as well?'
+  order: 8
   copyStatus: draft

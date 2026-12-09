@@ -42,6 +42,6 @@ en:
     end: 2026
     status: Graduated
   socials:
-    linkedin: null # TODO(alperen): LinkedIn URL (Q10)
+    linkedin: null # TODO(alperen): LinkedIn URL (Q10; the message with it did not arrive)
     github: null # TODO(alperen): GitHub URL (Q10)
   copyStatus: draft

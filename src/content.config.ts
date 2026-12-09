@@ -53,6 +53,7 @@ const experience = defineCollection({
     org: z.string(),
     /** Optional role title. Omitted where the program name says it all. */
     role: z.string().nullable(),
+    /** work/independent -> "Experience"; program -> "Programs & Academies". */
     kind: z.enum(['work', 'program', 'independent']),
     mode: z.string().nullable(),
     location: z.string().nullable(),
@@ -60,9 +61,12 @@ const experience = defineCollection({
     end: yearMonth,
     /** Free-text duration when dates are unknown, e.g. "~2 years". */
     durationNote: z.string().optional(),
-    era: z.enum(['web3', 'enterprise', 'ai']),
+    /** Journey placement. Entries without dates or era stay off the journey trace until known. */
+    era: z.enum(['web3', 'enterprise', 'ai']).nullable().default(null),
     /** Journey trace shape for this segment. */
-    waveform: z.enum(['noise', 'square', 'rise', 'carrier']),
+    waveform: z.enum(['noise', 'square', 'rise', 'carrier']).nullable().default(null),
+    /** Facts waiting on Alperen, shown as a TODO marker on review pages. */
+    pending: z.string().optional(),
     /** One sentence for the journey node (must make sense without animation). */
     summary: z.string(),
     highlights: z.array(z.string()).min(1),
