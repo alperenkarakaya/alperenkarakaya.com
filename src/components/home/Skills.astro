@@ -1,5 +1,9 @@
 ---
-/** Skills, each with where it was used (proof). Names resolve from experience and project entries. */
+/**
+ * Skills, each with where it was used (proof). Names resolve from experience and project entries.
+ * Cross-probe (like schematic-to-PCB in EDA tools): hovering a skill, or focusing one of its links,
+ * highlights the project rows and journey segments it was used in and dims the rest.
+ */
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
@@ -31,7 +35,7 @@ const href = (r: { collection: string; id: string }) =>
             {g.data.items.map((it) => {
               const refs = [...it.experience, ...it.projects];
               return (
-                <li>
+                <li data-probe={refs.map((r) => r.id).join(' ')}>
                   <span class="skill">{it.name}</span>
                   <span class="proof">
                     Used in{' '}
@@ -51,6 +55,47 @@ const href = (r: { collection: string; id: string }) =>
     </div>
   </div>
 </section>
+
+<script>
+  const items = document.querySelectorAll<HTMLElement>('[data-probe]');
+  const html = document.documentElement;
+  let current: HTMLElement | null = null;
+
+  const targetsFor = (ids: string[]) =>
+    ids.flatMap((id) => [
+      ...document.querySelectorAll<HTMLElement>(
+        `#p-${CSS.escape(id)}, .seg[data-id="${id}"], .seg-label[data-id="${id}"], .journey__list a[data-id="${id}"]`,
+      ),
+    ]);
+
+  const clear = () => {
+    for (const el of document.querySelectorAll('[data-probed]')) el.removeAttribute('data-probed');
+    html.removeAttribute('data-probing');
+    current?.removeAttribute('data-probe-source');
+    current = null;
+  };
+
+  const probe = (item: HTMLElement) => {
+    if (current === item) return;
+    clear();
+    current = item;
+    item.setAttribute('data-probe-source', '');
+    for (const el of targetsFor((item.dataset.probe ?? '').split(' ').filter(Boolean)))
+      el.setAttribute('data-probed', '');
+    html.setAttribute('data-probing', '');
+  };
+
+  for (const item of items) {
+    item.addEventListener('pointerenter', () => probe(item));
+    item.addEventListener('pointerleave', () => {
+      if (!item.contains(document.activeElement)) clear();
+    });
+    item.addEventListener('focusin', () => probe(item));
+    item.addEventListener('focusout', (e) => {
+      if (!item.contains(e.relatedTarget as Node | null)) clear();
+    });
+  }
+</script>
 
 <style>
   @layer components {
@@ -96,6 +141,46 @@ const href = (r: { collection: string; id: string }) =>
     }
     .proof a {
       color: inherit;
+    }
+
+    /* Cross-probe. Probed rows and traces stay; everything else in those lists dims. */
+    .group li {
+      padding-inline-start: var(--space-2xs);
+      border-inline-start: 2px solid transparent;
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .group li[data-probe-source] {
+      border-inline-start-color: var(--accent);
+    }
+    :global(html[data-probing]) :global(:is(.project, .other, .seg, .seg-label, .journey__list a)) {
+      transition: opacity var(--dur-ui) var(--ease-out);
+    }
+    :global(html[data-probing])
+      :global(:is(.project, .other, .seg, .seg-label, .journey__list a):not([data-probed])) {
+      opacity: 0.3;
+    }
+    :global(html[data-probing] .seg[data-probed]) {
+      stroke: var(--accent);
+      stroke-width: 2.25;
+    }
+    :global(html[data-probing] .seg-label[data-probed]),
+    :global(html[data-probing] .journey__list a[data-probed]) {
+      color: var(--accent-text);
+    }
+    :global(html[data-probing] .journey__list a[data-probed]) {
+      border-inline-start-color: var(--accent);
+    }
+    :global(html[data-probing] :is(.project, .other)[data-probed]) {
+      position: relative;
+    }
+    /* Marker sits just outside the row, so nothing inside it moves or is covered. */
+    :global(html[data-probing] :is(.project, .other)[data-probed])::before {
+      content: '';
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: calc(-1 * var(--space-xs));
+      inline-size: 2px;
+      background: var(--accent);
     }
   }
 </style>
