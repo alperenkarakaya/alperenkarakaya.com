@@ -118,6 +118,10 @@ const yearOf = (e: Entry) =>
                       d={s.path}
                       class:list={['seg', `seg--${s.waveform}`]}
                       data-id={s.id}
+                      data-x0={s.x0.toFixed(1)}
+                      data-x1={s.x1.toFixed(1)}
+                      data-channel={s.channel}
+                      data-short={s.short}
                       pathLength="1"
                       style={`--x0: ${(s.x0 / WIDTH).toFixed(4)}; --dx: ${((s.x1 - s.x0) / WIDTH).toFixed(4)}`}
                     />
@@ -199,8 +203,23 @@ const yearOf = (e: Entry) =>
           ))}
         </div>
       </div>
-      <div class="plot" data-plot>
+      <div
+        class="plot"
+        data-plot
+        data-m0={model.axis.m0}
+        data-m1={model.axis.m1}
+        data-lead={LEAD_IN}
+        data-width={WIDTH}
+        data-early={copy.leadIn}
+      >
         <span class="sweep"></span>
+        <span class="cursor" hidden>
+          <span class="readout">
+            <span class="readout__date"></span>
+            <span class="readout__ch" data-ch="CH1"></span>
+            <span class="readout__ch" data-ch="CH2"></span>
+          </span>
+        </span>
       </div>
     </div>
 
@@ -290,8 +309,57 @@ const yearOf = (e: Entry) =>
 </section>
 
 <script>
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const root = document.querySelector<HTMLElement>('[data-journey]');
   if (root) init(root);
+
+  function measure(scope: HTMLElement, plot: HTMLElement, cursor: HTMLElement) {
+    const m0 = Number(plot.dataset.m0);
+    const m1 = Number(plot.dataset.m1);
+    const lead = Number(plot.dataset.lead);
+    const width = Number(plot.dataset.width);
+    const dateEl = cursor.querySelector<HTMLElement>('.readout__date');
+    const chEls = [...cursor.querySelectorAll<HTMLElement>('.readout__ch')];
+    const segs = [...scope.querySelectorAll<SVGPathElement>('path.seg')].map((p) => ({
+      x0: Number(p.dataset.x0),
+      x1: Number(p.dataset.x1),
+      channel: p.dataset.channel ?? '',
+      short: p.dataset.short ?? '',
+    }));
+
+    scope.addEventListener('pointermove', (e) => {
+      const r = plot.getBoundingClientRect();
+      const px = e.clientX - r.left;
+      if (px < 0 || px > r.width) {
+        cursor.hidden = true;
+        return;
+      }
+      const u = (px / r.width) * width;
+      let date: string;
+      if (u < lead) date = plot.dataset.early ?? '';
+      else {
+        const m = Math.min(m1 - 1, Math.floor(m0 + ((u - lead) / (width - lead)) * (m1 - m0)));
+        date = `${MONTHS[m % 12]} ${Math.floor(m / 12)}`;
+      }
+      if (dateEl) dateEl.textContent = date;
+      for (const el of chEls) {
+        const ch = el.dataset.ch ?? '';
+        const on = segs.filter((s) => s.channel === ch && u >= s.x0 && u <= s.x1).map((s) => s.short);
+        el.textContent = `${ch} ${on.length ? on.join(', ') : '–'}`;
+        el.toggleAttribute('data-idle', on.length === 0);
+      }
+      cursor.hidden = false;
+      cursor.style.transform = `translateX(${px}px)`;
+      // The readout follows the pointer's height so it never sits fixed over one channel.
+      const readout = cursor.firstElementChild as HTMLElement | null;
+      if (readout) {
+        const py = e.clientY - r.top + 14;
+        readout.style.insetBlockStart = `${Math.max(0, Math.min(r.height - readout.offsetHeight, py))}px`;
+      }
+      cursor.toggleAttribute('data-flip', px > r.width - 200);
+    });
+    scope.addEventListener('pointerleave', () => (cursor.hidden = true));
+  }
 
   function init(root: HTMLElement) {
     const scope = root.querySelector<HTMLElement>('[data-scope]');
@@ -376,6 +444,11 @@ const yearOf = (e: Entry) =>
     wide.addEventListener('change', render);
     narrow.addEventListener('change', render);
     render();
+
+    // Measurement cursor: a vertical line with a date readout and what is active on each channel.
+    const plot = root.querySelector<HTMLElement>('[data-plot]');
+    const cursor = plot?.querySelector<HTMLElement>('.cursor');
+    if (scope && plot && cursor) measure(scope, plot, cursor);
 
     // One orchestrated moment: when the chart first scrolls into view, a sweep line crosses it
     // left to right and each waveform draws in as the sweep passes it. Static if already in view.
@@ -498,12 +571,55 @@ const yearOf = (e: Entry) =>
       vector-effect: non-scaling-stroke;
       transition:
         stroke var(--dur-micro) var(--ease-out),
-        stroke-width var(--dur-micro) var(--ease-out);
+        stroke-width var(--dur-micro) var(--ease-out),
+        opacity var(--dur-micro) var(--ease-out);
     }
     .seg[data-hover],
     .seg[data-active] {
       stroke: var(--accent);
       stroke-width: 2.25;
+    }
+    /* Hovering a segment brightens it and dims the rest. */
+    .scope:has(.seg[data-hover]) .seg:not([data-hover]),
+    .scope:has(.seg[data-hover]) .seg-label:not([data-hover]) {
+      opacity: 0.35;
+    }
+    .seg-label {
+      transition: opacity var(--dur-micro) var(--ease-out);
+    }
+
+    .cursor {
+      position: absolute;
+      inset-block: 0;
+      inset-inline-start: 0;
+      border-inline-start: 1px dashed var(--accent-text);
+    }
+    .cursor[hidden] {
+      display: none;
+    }
+    .readout {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-start: var(--space-2xs);
+      display: grid;
+      gap: 0.1em;
+      padding: var(--space-3xs) var(--space-2xs);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      font-size: var(--step-n1);
+      white-space: nowrap;
+    }
+    .cursor[data-flip] .readout {
+      inset-inline: auto var(--space-2xs);
+    }
+    .readout__date {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--accent-text);
+    }
+    .readout__ch[data-idle] {
+      color: var(--ink-muted);
     }
     .scope.is-armed .seg {
       stroke-dasharray: 1;

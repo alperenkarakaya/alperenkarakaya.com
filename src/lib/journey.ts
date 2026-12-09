@@ -52,6 +52,8 @@ export interface JourneyModel {
   segments: Segment[];
   ticks: Tick[];
   education: { x0: number; x1: number } | null;
+  /** Axis range in months since year 0 (end exclusive), for the measurement cursor. */
+  axis: { m0: number; m1: number };
   /** Entries in reading order (chronological, undated lead-ins first). */
   entries: Entry[];
 }
@@ -223,6 +225,7 @@ export function buildJourney(
     segments,
     ticks,
     education: edu,
+    axis: { m0: a0, m1: a1 },
     entries: sorted,
   };
 }
