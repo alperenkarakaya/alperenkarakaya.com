@@ -10,7 +10,7 @@ en:
     line: I build AI agents that turn messy input into decisions.
   signature: I don't just code; I build value. # About page only, not in the hero
   intro:
-    - I'm an electrical and electronics engineer. I work where raw data turns into something you can act on, with agents, RAG and the cloud.
+    - I'm an electrical and electronics engineer. I work where raw data turns into something you can act on, with agents, language models and the cloud.
     - My path wasn't a straight line. I started in Web3 markets, moved into enterprise data at BSH, then went deep on applied AI through the Google AI & Technology Academy and Microsoft AI Innovators.
   about:
     - heading: Before engineering, there was Web3
