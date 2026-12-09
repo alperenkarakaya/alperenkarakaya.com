@@ -1,0 +1,111 @@
+---
+/**
+ * Footer styled as an engineering drawing title block (concept detail borrowed from "The Schematic").
+ */
+import { site } from '../../config/site';
+import CopyEmail from '../ui/CopyEmail.astro';
+
+const now = new Date();
+const rev = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`;
+const sheet = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
+const socials = Object.entries(site.socials).filter((entry): entry is [string, string] => Boolean(entry[1]));
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <dl class="title-block">
+      <div class="cell cell--wide">
+        <dt class="label">Drawn by</dt>
+        <dd class="name">{site.name}</dd>
+      </div>
+      <div class="cell cell--wide">
+        <dt class="label">Contact</dt>
+        <dd>
+          <CopyEmail />
+        </dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Location</dt>
+        <dd>Istanbul, Türkiye</dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Rev</dt>
+        <dd class="mono tabular">{rev}</dd>
+      </div>
+      <div class="cell">
+        <dt class="label">Sheet</dt>
+        <dd class="mono">{sheet}</dd>
+      </div>
+      {socials.length > 0 && (
+        <div class="cell">
+          <dt class="label">Elsewhere</dt>
+          <dd>
+            <ul role="list" class="socials">
+              {socials.map(([name, href]) => (
+                <li>
+                  <a href={href} rel="me noopener">
+                    {name === 'linkedin' ? 'LinkedIn' : 'GitHub'}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      )}
+    </dl>
+    <p class="colophon label">Hand-built with Astro. No template.</p>
+  </div>
+</footer>
+
+<style>
+  @layer components {
+    .site-footer {
+      margin-block-start: var(--space-2xl-3xl);
+      padding-block: var(--space-l) var(--space-m);
+      border-block-start: var(--border);
+    }
+    .title-block {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid var(--line-strong);
+    }
+    @media (min-width: 64rem) {
+      .title-block {
+        grid-template-columns: 1.3fr 1.7fr repeat(3, minmax(0, 1fr));
+      }
+    }
+    .cell {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3xs);
+      padding: var(--space-xs) var(--space-s);
+      /* draw internal rules without doubling the outer border */
+      box-shadow:
+        inset -1px 0 0 var(--line),
+        inset 0 -1px 0 var(--line);
+      min-inline-size: 0;
+    }
+    @media (max-width: 63.99rem) {
+      .cell--wide {
+        grid-column: 1 / -1;
+      }
+    }
+    .cell dd {
+      margin: 0;
+      overflow-wrap: anywhere;
+    }
+    .name {
+      font-family: var(--font-display);
+      font-weight: 650;
+      font-size: var(--step-1);
+      line-height: 1.15;
+    }
+    .socials {
+      display: flex;
+      gap: var(--space-xs);
+    }
+    .colophon {
+      margin-block-start: var(--space-s);
+    }
+  }
+</style>

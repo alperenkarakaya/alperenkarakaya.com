@@ -1,0 +1,92 @@
+---
+import { Font } from 'astro:assets';
+import { fontData } from 'astro:assets';
+import '../styles/global.css';
+import { site } from '../config/site';
+import ThemeScript from '../components/layout/ThemeScript.astro';
+import Header from '../components/layout/Header.astro';
+import Footer from '../components/layout/Footer.astro';
+
+interface Props {
+  title?: string;
+  description: string;
+  /** Exclude from search engines (dev-only pages such as /styleguide). */
+  noindex?: boolean;
+}
+
+const { title, description, noindex = false } = Astro.props;
+const fullTitle = title ? `${title} · ${site.name}` : site.name;
+const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
+const canonical = new URL(cleanPath, site.url).href.replace(/\/$/, '');
+
+/**
+ * Preload only the Latin subset of the display and text faces: these paint the LCP text.
+ * Latin-Ext (Turkish) and the mono face load on demand via unicode-range / swap.
+ */
+const preloads = (['--font-bricolage', '--font-atkinson'] as const)
+  .map((v) => fontData[v]?.find((f) => f.style === 'normal')?.src.find((s) => s.format === 'woff2'))
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+---
+
+<!doctype html>
+<html lang={site.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <!-- Must come first: fixes layer priority regardless of which stylesheet loads first. -->
+    <style is:inline>
+      @layer reset, tokens, base, layout, components, utilities;
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    {preloads.map((s) => (
+      <link rel="preload" href={s.url} as="font" type="font/woff2" crossorigin />
+    ))}
+    <Font cssVariable="--font-bricolage" />
+    <Font cssVariable="--font-atkinson" />
+    <Font cssVariable="--font-jetbrains" />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">
+      Skip to content
+    </a>
+    <Header />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>
+
+<style>
+  @layer components {
+    .skip-link {
+      position: absolute;
+      inset-inline-start: var(--space-s);
+      inset-block-start: var(--space-2xs);
+      z-index: 100;
+      padding: var(--space-2xs) var(--space-s);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      text-decoration: none;
+      border-radius: var(--radius);
+      transform: translateY(-200%);
+    }
+    .skip-link:focus {
+      transform: none;
+    }
+    main:focus {
+      outline: none;
+    }
+  }
+</style>

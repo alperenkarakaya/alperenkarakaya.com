@@ -1,0 +1,15 @@
+/*
+ * Cascade layer order. Later layers win regardless of specificity.
+ * Component styles live in Astro scoped <style> blocks inside @layer components.
+ */
+@layer reset, tokens, base, layout, components, utilities;
+
+@import './reset.css';
+@import './tokens.css';
+@import './base.css';
+@import './layout.css';
+@import './utilities.css';
+
+@view-transition {
+  navigation: auto;
+}

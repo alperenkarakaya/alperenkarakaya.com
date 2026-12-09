@@ -1,0 +1,105 @@
+/*
+ * Design tokens: the single source of truth for the visual system.
+ * Colours use light-dark(): the first value is the light theme ("paper datasheet"),
+ * the second is the dark theme ("bench at night"). They are designed as pairs, not inverted.
+ * `npm run contrast` parses this file and checks every text/background pair against WCAG AA.
+ */
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* ---------- Colour ---------- */
+    --bg: light-dark(oklch(97.6% 0.006 85), oklch(16.5% 0.008 255));
+    --surface: light-dark(oklch(99.2% 0.004 85), oklch(20.5% 0.009 255));
+    --surface-sunken: light-dark(oklch(95.2% 0.007 85), oklch(14.2% 0.008 255));
+    --ink: light-dark(oklch(22% 0.012 255), oklch(94% 0.008 85));
+    --ink-muted: light-dark(oklch(47% 0.012 255), oklch(72% 0.01 255));
+    --line: light-dark(oklch(88% 0.008 85), oklch(30% 0.01 255));
+    --line-strong: light-dark(oklch(62% 0.012 85), oklch(52% 0.012 255));
+    --grid: light-dark(oklch(93% 0.006 85), oklch(22% 0.008 255));
+
+    /* Signature accent: Phosphor Amber */
+    --accent: light-dark(oklch(60% 0.15 58), oklch(81% 0.15 75));
+    --accent-text: light-dark(oklch(50% 0.135 52), oklch(84% 0.13 78));
+    --accent-wash: light-dark(oklch(60% 0.15 58 / 0.1), oklch(81% 0.15 75 / 0.14));
+    --on-accent: light-dark(oklch(18% 0.02 60), oklch(18% 0.02 60));
+
+    /* Functional only (404, toasts); never decorative */
+    --danger: light-dark(oklch(50% 0.17 27), oklch(74% 0.14 27));
+    --success: light-dark(oklch(48% 0.11 155), oklch(78% 0.12 155));
+
+    --focus: var(--accent-text);
+
+    /* ---------- Typography ---------- */
+    /* Display face is not locked yet (see /styleguide); swap here only. */
+    --font-display: var(--font-bricolage), var(--font-atkinson), system-ui, sans-serif;
+    --font-text: var(--font-atkinson), system-ui, sans-serif;
+    --font-mono: var(--font-jetbrains), ui-monospace, 'Cascadia Mono', monospace;
+
+    /* Fluid type scale, 320px -> 1440px; ratio 1.2 -> 1.333; base 17px -> 19px */
+    --step-n2: clamp(0.75rem, 0.7411rem + 0.0446vw, 0.7813rem);
+    --step-n1: clamp(0.8875rem, 0.8732rem + 0.0714vw, 0.9375rem);
+    --step-0: clamp(1.0625rem, 1.0268rem + 0.1786vw, 1.1875rem);
+    --step-1: clamp(1.275rem, 1.187rem + 0.4399vw, 1.5829rem);
+    --step-2: clamp(1.53rem, 1.3643rem + 0.8287vw, 2.1101rem);
+    --step-3: clamp(1.836rem, 1.5569rem + 1.3953vw, 2.8127rem);
+    --step-4: clamp(2.2032rem, 1.7614rem + 2.2088vw, 3.7493rem);
+    --step-5: clamp(2.6438rem, 1.9713rem + 3.3629vw, 4.9979rem);
+
+    --leading-body: 1.55;
+    --leading-tight: 1.1;
+    --leading-display: 1.04;
+    --tracking-display: -0.02em;
+    --tracking-label: 0.06em;
+    --measure: 66ch;
+
+    /* ---------- Space (fluid, 4px base) ---------- */
+    --space-3xs: clamp(0.2656rem, 0.2567rem + 0.0446vw, 0.2969rem);
+    --space-2xs: clamp(0.5313rem, 0.5134rem + 0.0893vw, 0.5938rem);
+    --space-xs: clamp(0.7969rem, 0.7701rem + 0.1339vw, 0.8906rem);
+    --space-s: clamp(1.0625rem, 1.0268rem + 0.1786vw, 1.1875rem);
+    --space-m: clamp(1.5938rem, 1.5402rem + 0.2679vw, 1.7813rem);
+    --space-l: clamp(2.125rem, 2.0536rem + 0.3571vw, 2.375rem);
+    --space-xl: clamp(3.1875rem, 3.0804rem + 0.5357vw, 3.5625rem);
+    --space-2xl: clamp(4.25rem, 4.1071rem + 0.7143vw, 4.75rem);
+    --space-3xl: clamp(6.375rem, 6.1607rem + 1.0714vw, 7.125rem);
+    --space-s-m: clamp(1.0625rem, 0.8571rem + 1.0268vw, 1.7813rem);
+    --space-m-l: clamp(1.5938rem, 1.3705rem + 1.1161vw, 2.375rem);
+    --space-l-xl: clamp(2.125rem, 1.7143rem + 2.0536vw, 3.5625rem);
+    --space-xl-2xl: clamp(3.1875rem, 2.7411rem + 2.2321vw, 4.75rem);
+    --space-2xl-3xl: clamp(4.25rem, 3.4286rem + 4.1071vw, 7.125rem);
+    --space-s-l: clamp(1.0625rem, 0.6875rem + 1.875vw, 2.375rem);
+    --space-m-xl: clamp(1.5938rem, 1.0313rem + 2.8125vw, 3.5625rem);
+    --space-l-2xl: clamp(2.125rem, 1.375rem + 3.75vw, 4.75rem);
+
+    /* ---------- Layout ---------- */
+    --content-max: 72rem;
+    --gutter: var(--space-s-m);
+    --page-margin: max(var(--space-s), 4vw);
+    --header-h: 3.5rem;
+    --radius: 2px;
+    --border: 1px solid var(--line);
+
+    /* ---------- Motion ---------- */
+    --dur-micro: 120ms;
+    --dur-ui: 200ms;
+    --dur-layout: 320ms;
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+    --ease-in-out: cubic-bezier(0.6, 0, 0.2, 1);
+  }
+
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --dur-micro: 0ms;
+      --dur-ui: 0ms;
+      --dur-layout: 0ms;
+    }
+  }
+}

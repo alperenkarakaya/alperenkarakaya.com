@@ -1,0 +1,34 @@
+@layer utilities {
+  .visually-hidden:not(:focus):not(:active) {
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+  }
+
+  /* Instrument-style mono micro label, e.g. "CH1 · PROJECTS" */
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--step-n2);
+    font-weight: 500;
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .muted {
+    color: var(--ink-muted);
+  }
+  .accent {
+    color: var(--accent-text);
+  }
+  .mono {
+    font-family: var(--font-mono);
+  }
+  .lead {
+    font-size: var(--step-1);
+    line-height: 1.4;
+  }
+}

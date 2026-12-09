@@ -1,0 +1,9 @@
+dist
+.astro
+node_modules
+package-lock.json
+test-results
+playwright-report
+tests/visual/__screenshots__
+content-source
+*.md

@@ -1,0 +1,404 @@
+---
+/**
+ * Living styleguide: type, colour, space, motion and primitives.
+ * Also hosts the display-face decision (Bricolage Grotesque vs Funnel Display).
+ * noindex; remove from the build or hide before launch.
+ */
+import { Font } from 'astro:assets';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyEmail from '../components/ui/CopyEmail.astro';
+import tokensCss from '../styles/tokens.css?raw';
+import { checkContrast } from '../../scripts/contrast-lib.mjs';
+
+const { tokens, results } = checkContrast(tokensCss);
+const colorTokens = Object.keys(tokens);
+
+const steps = ['n2', 'n1', '0', '1', '2', '3', '4', '5'] as const;
+const spaces = ['3xs', '2xs', 'xs', 's', 'm', 'l', 'xl', '2xl', '3xl'] as const;
+
+const faces = [
+  {
+    id: 'bricolage',
+    name: 'Bricolage Grotesque',
+    note: 'Variable opsz/wght. Ink traps and a slightly irregular rhythm at large sizes; settles down when small. ~77 KB (Latin, opsz axis).',
+    family: 'var(--font-bricolage)',
+  },
+  {
+    id: 'funnel',
+    name: 'Funnel Display',
+    note: 'Variable wght, 2024 release, rarely seen in portfolios. Geometric with funnel-cut terminals; quieter and more technical. ~18 KB (Latin).',
+    family: 'var(--font-funnel)',
+  },
+];
+---
+
+<BaseLayout title="Styleguide" description="Design system reference for alperenkarakaya.com." noindex>
+  <Font cssVariable="--font-funnel" slot="head" />
+
+  <div class="container sg">
+    <header class="sg-intro">
+      <p class="label">Rev 0 · Design system</p>
+      <h1>Styleguide</h1>
+      <p class="lead muted">
+        Tokens, type and primitives. Switch theme in the header to see the other palette.
+      </p>
+    </header>
+
+    <!-- 1. Display face decision -->
+    <section aria-labelledby="faces" class="sg-section">
+      <p class="label">01 · Decision</p>
+      <h2 id="faces">Display face: pick one</h2>
+      <p class="muted prose">
+        Same specimens, same sizes, same body face (Atkinson Hyperlegible Next). Only the display face
+        changes.
+      </p>
+      <div class="faces">
+        {faces.map((f, i) => (
+          <article class="face" style={`--face: ${f.family}`} aria-labelledby={`face-${f.id}`}>
+            <p class="label">
+              Option {String.fromCharCode(65 + i)} · {f.id}
+            </p>
+            <h3 id={`face-${f.id}`} class="face__name">
+              {f.name}
+            </h3>
+            <p class="face__note muted">{f.note}</p>
+            <hr />
+            <p class="face__hero">I build AI agents that turn messy input into decisions.</p>
+            <p class="face__h2">From Web3 markets to agents</p>
+            <p class="face__h3">KOBI Assistant</p>
+            <p class="face__body">
+              Owners update stock over Telegram or WhatsApp: a text, or a photo of an invoice. Three agents
+              take it from there.
+            </p>
+            <p class="face__tr" lang="tr">
+              Sinyalden içgörüye: ğüşıöç İĞÜŞÖÇ
+            </p>
+            <p class="face__weights">
+              <span style="font-weight:400">Aa 400</span>
+              <span style="font-weight:600">Aa 600</span>
+              <span style="font-weight:700">Aa 700</span>
+              <span style="font-weight:800">Aa 800</span>
+            </p>
+            <p class="face__nums tabular">2021 → 2024 → 2025 → 2026 · 0123456789</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- 2. Type scale -->
+    <section aria-labelledby="type" class="sg-section">
+      <p class="label">02 · Type</p>
+      <h2 id="type">Type scale</h2>
+      <p class="muted prose">Fluid from 320px to 1440px. Ratio 1.2 to 1.333, base 17px to 19px.</p>
+      <ol role="list" class="scale">
+        {steps
+          .slice()
+          .reverse()
+          .map((s) => (
+            <li>
+              <span class="label">--step-{s}</span>
+              <span
+                style={`font-size: var(--step-${s}); font-family: ${Number(s) >= 2 ? 'var(--font-display)' : s.startsWith('n') ? 'var(--font-mono)' : 'var(--font-text)'}`}
+              >
+                Signal to insight
+              </span>
+            </li>
+          ))}
+      </ol>
+      <div class="prose sample">
+        <h3>Prose sample</h3>
+        <p>
+          I didn't start in a classroom. I started in Web3 markets, reading charts and running communities.
+          Then came enterprise data, then agents. <a href="#type">This is a link</a>, and this is{' '}
+          <code>inline code</code>.
+        </p>
+        <p class="muted">
+          Muted meta text: <time datetime="2026-05">05/2026</time>
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. Colour -->
+    <section aria-labelledby="colour" class="sg-section">
+      <p class="label">03 · Colour</p>
+      <h2 id="colour">Colour tokens</h2>
+      <ul role="list" class="swatches">
+        {colorTokens.map((t) => (
+          <li class="swatch">
+            <span class="swatch__chip" style={`background: var(${t})`} />
+            <span class="mono swatch__name">{t}</span>
+          </li>
+        ))}
+      </ul>
+
+      <h3 class="sg-sub">Contrast (WCAG AA), both themes</h3>
+      <div class="table-wrap">
+        <table class="contrast">
+          <caption class="visually-hidden">Contrast ratios for token pairs</caption>
+          <thead>
+            <tr>
+              <th scope="col">Theme</th>
+              <th scope="col">Foreground</th>
+              <th scope="col">Background</th>
+              <th scope="col">Ratio</th>
+              <th scope="col">Min</th>
+              <th scope="col">Use</th>
+            </tr>
+          </thead>
+          <tbody>
+            {results.map((r) => (
+              <tr>
+                <td>{r.theme}</td>
+                <td class="mono">{r.fg}</td>
+                <td class="mono">{r.bg}</td>
+                <td class="mono tabular">
+                  {r.ratio.toFixed(2)} {r.pass ? '✓' : '✗'}
+                </td>
+                <td class="mono tabular">{r.min}</td>
+                <td>{r.use}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 4. Space -->
+    <section aria-labelledby="space" class="sg-section">
+      <p class="label">04 · Space</p>
+      <h2 id="space">Space scale</h2>
+      <ol role="list" class="spaces">
+        {spaces.map((s) => (
+          <li>
+            <span class="label">--space-{s}</span>
+            <span class="bar" style={`inline-size: var(--space-${s})`} />
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <!-- 5. Primitives -->
+    <section aria-labelledby="prims" class="sg-section">
+      <p class="label">05 · Primitives</p>
+      <h2 id="prims">Primitives</h2>
+      <div class="prims">
+        <div class="prim">
+          <p class="label">Channel label</p>
+          <p class="label">CH2 · Journey</p>
+        </div>
+        <div class="prim">
+          <p class="label">Copy email</p>
+          <CopyEmail />
+        </div>
+        <div class="prim">
+          <p class="label">Card</p>
+          <div class="card">
+            <p class="label">U1 · Bootcamp project</p>
+            <p class="card__title">KOBI Assistant</p>
+            <p class="muted">CrewAI stock tracking for small businesses.</p>
+          </div>
+        </div>
+        <div class="prim">
+          <p class="label">Focus ring (tab here)</p>
+          <a href="#prims">Focusable link</a>
+        </div>
+        <div class="prim">
+          <p class="label">Motion tokens</p>
+          <p class="mono muted">
+            micro 120ms · ui 200ms · layout 320ms
+            <br />
+            ease-out (.2,0,0,1)
+          </p>
+        </div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .sg {
+      padding-block: var(--space-xl-2xl);
+    }
+    .sg-intro {
+      display: grid;
+      gap: var(--space-2xs);
+      padding-block-end: var(--space-l);
+      border-block-end: var(--border);
+    }
+    .sg-section {
+      display: grid;
+      gap: var(--space-s);
+      padding-block: var(--space-xl);
+      border-block-end: var(--border);
+    }
+    .sg-sub {
+      font-size: var(--step-1);
+      margin-block-start: var(--space-m);
+    }
+
+    /* Face comparison */
+    .faces {
+      display: grid;
+      gap: var(--gutter);
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    }
+    .face {
+      display: grid;
+      gap: var(--space-s);
+      align-content: start;
+      padding: var(--space-m);
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius);
+      min-inline-size: 0;
+    }
+    .face__name,
+    .face__hero,
+    .face__h2,
+    .face__h3,
+    .face__weights,
+    .face__tr {
+      font-family: var(--face);
+      letter-spacing: var(--tracking-display);
+    }
+    .face__name {
+      font-size: var(--step-1);
+      font-weight: 600;
+    }
+    .face__note {
+      font-size: var(--step-n1);
+    }
+    .face__hero {
+      font-size: var(--step-4);
+      font-weight: 700;
+      line-height: var(--leading-display);
+      text-wrap: balance;
+    }
+    .face__h2 {
+      font-size: var(--step-3);
+      font-weight: 700;
+      line-height: var(--leading-tight);
+    }
+    .face__h3 {
+      font-size: var(--step-2);
+      font-weight: 650;
+    }
+    .face__tr {
+      font-size: var(--step-2);
+      font-weight: 600;
+    }
+    .face__weights {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-s);
+      font-size: var(--step-2);
+    }
+    .face__nums {
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+    }
+
+    /* Scale */
+    .scale li,
+    .spaces li {
+      display: grid;
+      grid-template-columns: 8rem 1fr;
+      align-items: baseline;
+      gap: var(--space-s);
+      padding-block: var(--space-2xs);
+      border-block-end: 1px dashed var(--line);
+      min-inline-size: 0;
+    }
+    .scale li > span:last-child {
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+    }
+    .sample {
+      margin-block-start: var(--space-m);
+    }
+    .spaces li {
+      align-items: center;
+    }
+    .bar {
+      block-size: 0.75rem;
+      background: var(--accent);
+    }
+
+    /* Swatches */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      gap: var(--space-xs);
+    }
+    .swatch {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      min-inline-size: 0;
+    }
+    .swatch__chip {
+      flex: none;
+      inline-size: 2.25rem;
+      block-size: 2.25rem;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+    }
+    .swatch__name {
+      font-size: var(--step-n1);
+      overflow-wrap: anywhere;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--border);
+    }
+    .contrast {
+      border-collapse: collapse;
+      inline-size: 100%;
+      font-size: var(--step-n1);
+    }
+    .contrast th,
+    .contrast td {
+      text-align: start;
+      padding: var(--space-3xs) var(--space-xs);
+      border-block-end: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .contrast th {
+      font-family: var(--font-mono);
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Primitives */
+    .prims {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: var(--space-m);
+    }
+    .prim {
+      display: grid;
+      gap: var(--space-2xs);
+      align-content: start;
+    }
+    .card {
+      display: grid;
+      gap: var(--space-3xs);
+      padding: var(--space-s);
+      background: var(--surface);
+      border: var(--border);
+      border-radius: var(--radius);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    .card:hover {
+      border-color: var(--accent);
+    }
+    .card__title {
+      font-family: var(--font-display);
+      font-size: var(--step-1);
+      font-weight: 650;
+    }
+  }
+</style>

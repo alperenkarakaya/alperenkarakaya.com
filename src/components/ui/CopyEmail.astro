@@ -1,0 +1,81 @@
+---
+/**
+ * mailto link + copy-to-clipboard button. Without JS, the copy button stays hidden
+ * and the mailto link still works. Confirmation is announced via an aria-live region.
+ */
+import { site } from '../../config/site';
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['copy-email', className]}>
+  <a href={`mailto:${site.email}`}>{site.email}</a>
+  <button type="button" class="copy-email__btn" data-copy={site.email} hidden>
+    <span data-copy-label>Copy</span>
+  </button>
+  <span class="visually-hidden" aria-live="polite" data-copy-status></span>
+</span>
+
+<script>
+  for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
+    if (!navigator.clipboard) continue;
+    btn.hidden = false;
+    const label = btn.querySelector<HTMLElement>('[data-copy-label]');
+    const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
+    let timer: number | undefined;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(btn.dataset.copy ?? '');
+        if (label) label.textContent = 'Copied';
+        if (status) status.textContent = 'Email address copied to clipboard';
+        btn.dataset.state = 'copied';
+      } catch {
+        if (label) label.textContent = 'Press Ctrl+C';
+      }
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        if (label) label.textContent = 'Copy';
+        if (status) status.textContent = '';
+        delete btn.dataset.state;
+      }, 2000);
+    });
+  }
+</script>
+
+<style>
+  @layer components {
+    .copy-email {
+      display: inline-flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: var(--space-2xs);
+    }
+    .copy-email__btn {
+      font-family: var(--font-mono);
+      font-size: var(--step-n2);
+      letter-spacing: var(--tracking-label);
+      text-transform: uppercase;
+      padding: 0.35em 0.7em;
+      min-block-size: 1.75rem;
+      background: none;
+      color: var(--ink-muted);
+      border: var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+      transition:
+        color var(--dur-micro) var(--ease-out),
+        border-color var(--dur-micro) var(--ease-out);
+    }
+    .copy-email__btn:hover {
+      color: var(--ink);
+      border-color: var(--line-strong);
+    }
+    .copy-email__btn[data-state='copied'] {
+      color: var(--accent-text);
+      border-color: var(--accent);
+    }
+  }
+</style>
