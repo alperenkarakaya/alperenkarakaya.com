@@ -45,3 +45,50 @@ test.describe('cross-probe', () => {
     await expect(page.locator('#p-kobi-assistant')).not.toHaveAttribute('data-probed', '');
   });
 });
+
+test.describe('reduced motion', () => {
+  test.use({ reducedMotion: 'reduce', permissions: ['clipboard-read', 'clipboard-write'] });
+
+  test('everything is static and all information is still there', async ({ page }) => {
+    await page.goto('/');
+
+    // Hero: the static SVG trace stays; the canvas never takes over.
+    await page.waitForTimeout(800);
+    await expect(page.locator('.hero__svg')).toBeVisible();
+    await expect(page.locator('.hero__canvas')).toBeHidden();
+
+    // Journey: no sweep, traces fully drawn.
+    const scope = page.locator('[data-scope]');
+    await scope.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
+    await expect(scope).not.toHaveClass(/is-armed/);
+    const offsets = await page
+      .locator('.seg')
+      .evaluateAll((els) => els.map((el) => getComputedStyle(el).strokeDashoffset));
+    expect(offsets.every((o) => o === '0px' || o === '0')).toBe(true);
+
+    // The measurement cursor still reports (it's information, not motion).
+    const plot = await page.locator('[data-plot]').boundingBox();
+    expect(plot).not.toBeNull();
+    if (plot) await page.mouse.move(plot.x + plot.width * 0.6, plot.y + 10);
+    await expect(page.locator('.readout__date')).toHaveText(/\w{3} \d{4}/);
+
+    // Project rows: the trace shows on focus but does not flow.
+    await page.locator('#p-kobi-assistant a').first().focus();
+    const anim = await page
+      .locator('#p-kobi-assistant')
+      .evaluate((el) => getComputedStyle(el, '::after').animationName);
+    expect(anim).toBe('none');
+
+    // Theme toggle switches instantly.
+    const before = await page.locator('html').getAttribute('data-theme');
+    await page.locator('[data-theme-toggle]').first().click();
+    await expect(page.locator('html')).not.toHaveAttribute('data-theme', before ?? '__none__');
+
+    // Copy email: label changes, no pulse.
+    const btn = page.locator('#contact .copy-email__btn');
+    await btn.click();
+    await expect(btn).toHaveText('Copied');
+    expect(await btn.evaluate((el) => getComputedStyle(el, '::after').animationName)).toBe('none');
+  });
+});

@@ -24,6 +24,10 @@
     display: block;
     max-width: 100%;
   }
+  /* The hidden attribute always wins over display rules set elsewhere. */
+  [hidden]:not([hidden='until-found']) {
+    display: none !important;
+  }
   input,
   button,
   textarea,
