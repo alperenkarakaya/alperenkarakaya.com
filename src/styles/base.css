@@ -92,3 +92,17 @@
     font-variant-numeric: tabular-nums;
   }
 }
+
+/* Missing-fact markers: visible on purpose, so nothing invented can slip through. */
+@layer base {
+  .todo,
+  mark.todo {
+    background: var(--accent-wash);
+    color: var(--ink);
+    border-inline-start: 2px solid var(--accent);
+    padding-inline: 0.3em;
+    border-radius: 0;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+}

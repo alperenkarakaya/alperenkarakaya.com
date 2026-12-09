@@ -1,0 +1,146 @@
+/**
+ * Typed content collections. Edit content in src/content/**; components never hard-code copy.
+ *
+ * Honesty rules (enforced by review + `npm run content:todo`):
+ * - Every fact must trace back to the CV or the brief. Unknowns are written as `TODO(alperen): …`.
+ * - `copyStatus: draft` marks wording Alperen hasn't approved yet.
+ */
+import { defineCollection, reference } from 'astro:content';
+import { file, glob } from 'astro/loaders';
+import { z } from 'astro/zod';
+
+const copyStatus = z.enum(['draft', 'approved']).default('draft');
+
+/** 'YYYY-MM', or null when the date is still unknown (render as TODO). */
+const yearMonth = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/, 'Use YYYY-MM')
+  .nullable();
+
+/* ---------------------------------------------------------------- profile */
+const profile = defineCollection({
+  loader: file('src/content/profile.yaml'),
+  schema: z.object({
+    name: z.string(),
+    location: z.string(),
+    email: z.email(),
+    /** Hero H1 and the line under it. */
+    hero: z.object({ greeting: z.string(), line: z.string() }),
+    signature: z.string(),
+    /** Short home-page intro, 1–3 paragraphs. */
+    intro: z.array(z.string()).min(1),
+    /** Long-form About story, in order. */
+    about: z.array(z.object({ heading: z.string(), body: z.array(z.string()).min(1) })),
+    howIWork: z.array(z.string()),
+    lookingFor: z.string(),
+    education: z.object({
+      school: z.string(),
+      degree: z.string(),
+      start: z.number().int(),
+      end: z.number().int(),
+      status: z.string(),
+    }),
+    socials: z.object({ linkedin: z.string().nullable(), github: z.string().nullable() }),
+    copyStatus,
+  }),
+});
+
+/* ------------------------------------------------------------- experience */
+const experience = defineCollection({
+  loader: file('src/content/experience.yaml'),
+  schema: z.object({
+    /** Organisation or program as shown on the site (program names, not "Intern, Google"). */
+    org: z.string(),
+    /** Optional role title. Omitted where the program name says it all. */
+    role: z.string().nullable(),
+    kind: z.enum(['work', 'program', 'independent']),
+    mode: z.string().nullable(),
+    location: z.string().nullable(),
+    start: yearMonth,
+    end: yearMonth,
+    /** Free-text duration when dates are unknown, e.g. "~2 years". */
+    durationNote: z.string().optional(),
+    era: z.enum(['web3', 'enterprise', 'ai']),
+    /** Journey trace shape for this segment. */
+    waveform: z.enum(['noise', 'square', 'rise', 'carrier']),
+    /** One sentence for the journey node (must make sense without animation). */
+    summary: z.string(),
+    highlights: z.array(z.string()).min(1),
+    projects: z.array(reference('projects')).default([]),
+    order: z.number(),
+    copyStatus,
+  }),
+});
+
+/* --------------------------------------------------------------- projects */
+const projects = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
+  schema: z.object({
+    title: z.string(),
+    summary: z.string().max(200),
+    /** Where it was built: event, program or "Personal project". */
+    context: z.string(),
+    role: z.string(),
+    team: z.string().nullable(),
+    period: z.string().nullable(),
+    stack: z.array(z.string()).min(1),
+    featured: z.boolean().default(false),
+    order: z.number(),
+    /** Diagram data id in src/diagrams (phase 5). */
+    diagram: z.string().nullable().default(null),
+    links: z
+      .object({
+        repo: z.url().nullable().default(null),
+        demo: z.url().nullable().default(null),
+        video: z.url().nullable().default(null),
+      })
+      .default({ repo: null, demo: null, video: null }),
+    copyStatus,
+  }),
+});
+
+/* ----------------------------------------------------------- certificates */
+const certificates = defineCollection({
+  loader: file('src/content/certificates.yaml'),
+  schema: z.object({
+    name: z.string(),
+    issuer: z.string(),
+    year: z.number().int().nullable(),
+    url: z.url().nullable(),
+    topics: z.array(z.string()).default([]),
+    order: z.number(),
+  }),
+});
+
+/* ----------------------------------------------------------------- skills */
+const skills = defineCollection({
+  loader: file('src/content/skills.yaml'),
+  schema: z.object({
+    label: z.string(),
+    order: z.number(),
+    items: z
+      .array(
+        z.object({
+          name: z.string(),
+          /** Proof: where this skill was actually used. No proof, no skill. */
+          experience: z.array(reference('experience')).default([]),
+          projects: z.array(reference('projects')).default([]),
+        }),
+      )
+      .min(1),
+  }),
+});
+
+/* ------------------------------------------------------------------ notes */
+const notes = defineCollection({
+  loader: glob({ pattern: '**/*.mdx', base: './src/content/notes' }),
+  schema: z.object({
+    title: z.string(),
+    date: z.coerce.date(),
+    summary: z.string(),
+    tags: z.array(z.string()).default([]),
+    draft: z.boolean().default(true),
+  }),
+});
+
+export const collections = { profile, experience, projects, certificates, skills, notes };

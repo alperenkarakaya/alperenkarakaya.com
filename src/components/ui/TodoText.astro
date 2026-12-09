@@ -1,0 +1,14 @@
+---
+/** Renders a content string, turning any "TODO(alperen)" tail into a visible marker. */
+import { splitTodo } from '../../lib/todo';
+
+interface Props {
+  text: string | null | undefined;
+  /** What to show when the value is null (unknown fact). */
+  missing?: string;
+}
+const { text, missing } = Astro.props;
+const parts = text ? splitTodo(text) : missing ? [{ text: `TODO(alperen): ${missing}`, todo: true }] : [];
+---
+
+{parts.map((p) => (p.todo ? <mark class="todo">{p.text}</mark> : p.text))}

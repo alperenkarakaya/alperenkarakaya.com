@@ -1,0 +1,101 @@
+# Journey entries. Google and Microsoft are shown by PROGRAM name (approved 2026-12-09).
+# Dates are YYYY-MM; null = unknown (renders as a TODO marker).
+# Overlapping dates become parallel lanes on the journey trace.
+- id: web3
+  org: NFT & blockchain markets
+  role: Project lead & market analyst
+  kind: independent
+  mode: null
+  location: null
+  start: null # TODO(alperen): start year/month (Q7)
+  end: null # TODO(alperen): end year/month (Q7)
+  durationNote: ~2 years
+  era: web3
+  waveform: noise
+  summary: Analyzed NFT market trends, managed communities and coordinated remote teams.
+  highlights:
+    - Analyzed NFT market trends and managed communities for about two years.
+    - Did market analysis for the White Rabbit NFT community.
+    - Handled partnerships for PlanetSly.
+    - Coordinated remote teams as project lead.
+  order: 1
+  copyStatus: draft
+
+- id: sca
+  org: SCA Social & TNC Group
+  role: null # TODO(alperen): role title (Q5)
+  kind: program
+  mode: null
+  location: null
+  start: null # TODO(alperen): dates (Q5)
+  end: null
+  era: enterprise
+  waveform: square
+  summary: Ranked among the top interns in a competitive project management program with remote international leadership.
+  highlights:
+    - Ranked among the top interns in a competitive project management program with remote international leadership.
+    - 'TODO(alperen): program name and what the work involved (Q5).'
+  order: 2
+  copyStatus: draft
+
+- id: bsh
+  org: BSH (Bosch-Siemens Home Appliances)
+  role: Long-term data intern
+  kind: work
+  mode: Hybrid
+  location: Istanbul
+  start: 2024-08
+  end: 2026-05
+  era: enterprise
+  waveform: square
+  summary: Data transmission, distribution and integration. APIs, monitoring, and bringing AI into QA.
+  highlights:
+    - Worked across the data transmission, distribution and integration phases.
+    - Built and tested APIs end to end with REST, GraphQL and SOAP, using AWS and GitHub data in testing and development.
+    - Kept systems healthy with DataDog, CloudWatch and internal tools, and set up Slack alerts so they reached the team.
+    - Brought GenAI, agentic AI and MCP into QA with my colleagues, using AI to create test cases and check their status.
+    - Added AI to API processes to save time while keeping latency and data accuracy in check.
+    - Ran live meetings in English so other teams could implement their own projects on our systems, and wrote the English documentation.
+    - Wrote Python scripts to automate team tasks, including XML automation for 3D asset visualization and secure key handling on AWS.
+    - Worked day to day with SQL (Oracle SQL, PostgreSQL), Python, Java and GitHub.
+  order: 3
+  copyStatus: draft
+
+- id: google
+  org: Google AI & Technology Academy
+  role: null
+  kind: program
+  mode: Remote
+  location: null
+  start: 2025-12
+  end: 2026-09
+  era: ai
+  waveform: rise
+  summary: AI and industry training, three competitions and three team projects. I led the team in two.
+  highlights:
+    - Completed Google's AI and Project Management courses on Coursera.
+    - 'Competed in three events. TODO(alperen): the three event names (Q2).'
+    - 'Built three projects with my teams and led two of them, including KOBI Assistant. TODO(alperen): names of the other two projects (Q2).'
+    - Biggest lesson. A lot of what I thought I knew about AI and the industry, I didn't. So I went deeper.
+  projects: [kobi-assistant]
+  order: 4
+  copyStatus: draft
+
+- id: microsoft
+  org: Microsoft AI Innovators
+  role: null
+  kind: program
+  mode: Remote
+  location: null
+  start: 2026-07
+  end: 2026-09
+  era: ai
+  waveform: carrier
+  summary: AI fundamentals, cloud and agent architectures. Finished with a RAG campaign planner on Azure Local Foundry.
+  highlights:
+    - Learned AI fundamentals, how cloud and AI fit together, and agent architectures.
+    - Saw previews of Azure-based products and how Microsoft uses AI in real projects, and used those ideas in my final project.
+    - Final project, Marketing Campaign Planner, a RAG-based tool for planning YouTube ad campaigns.
+  projects: [marketing-campaign-planner]
+  order: 5
+  copyStatus: draft

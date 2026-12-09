@@ -2,6 +2,7 @@
 export const PAGES = [
   { name: 'home', path: '/' },
   { name: 'styleguide', path: '/styleguide' },
+  { name: 'content', path: '/dev/content' },
 ] as const;
 
 export const WIDTHS = [375, 768, 1440] as const;

@@ -1,0 +1,316 @@
+---
+/**
+ * Content inventory: every collection rendered plainly so Alperen can review facts and DRAFT copy
+ * in one place. Building this page also validates all cross-references.
+ * noindex; remove or hide before launch.
+ */
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import TodoText from '../../components/ui/TodoText.astro';
+import Todo from '../../components/ui/Todo.astro';
+import {
+  assertReferences,
+  formatYearMonth,
+  getCertificates,
+  getExperience,
+  getProfile,
+  getProjects,
+  getSkills,
+} from '../../lib/content';
+
+await assertReferences();
+const profile = await getProfile();
+const experience = await getExperience();
+const projects = await Promise.all(
+  (await getProjects()).map(async (p) => ({ ...p, Content: (await render(p)).Content })),
+);
+const skills = await getSkills();
+const certificates = await getCertificates();
+
+const dates = (start: string | null, end: string | null, note?: string) => {
+  if (!start && !end) return null;
+  return `${formatYearMonth(start) ?? '?'} – ${formatYearMonth(end) ?? 'now'}${note ? ` (${note})` : ''}`;
+};
+---
+
+<BaseLayout title="Content inventory" description="Review page for site content." noindex>
+  <div class="container inv">
+    <header class="inv-head">
+      <h1>Content inventory</h1>
+      <p class="lead muted">
+        Everything the site knows about you, in one place. Highlighted lines are facts I still need from you.
+        All copy is a draft until you approve it.
+      </p>
+    </header>
+
+    <section aria-labelledby="h-profile">
+      <h2 id="h-profile">Profile</h2>
+      <dl class="facts">
+        <dt>Hero</dt>
+        <dd>
+          <strong>{profile.hero.greeting}</strong> {profile.hero.line}
+        </dd>
+        <dt>Signature line</dt>
+        <dd>{profile.signature}</dd>
+        <dt>Education</dt>
+        <dd>
+          {profile.education.degree}, {profile.education.school}, {profile.education.start}–
+          {profile.education.end} ({profile.education.status})
+        </dd>
+        <dt>Location</dt>
+        <dd>{profile.location}</dd>
+        <dt>Email</dt>
+        <dd>{profile.email}</dd>
+        <dt>LinkedIn</dt>
+        <dd>
+          <TodoText text={profile.socials.linkedin} missing="LinkedIn URL (Q10)" />
+        </dd>
+        <dt>GitHub</dt>
+        <dd>
+          <TodoText text={profile.socials.github} missing="GitHub URL (Q10)" />
+        </dd>
+        <dt>Looking for</dt>
+        <dd>
+          <TodoText text={profile.lookingFor} />
+        </dd>
+      </dl>
+
+      <h3>Intro</h3>
+      <div class="prose">
+        {profile.intro.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+
+      <h3>About story</h3>
+      <div class="prose">
+        {profile.about.map((s) => (
+          <>
+            <h4>{s.heading}</h4>
+            {s.body.map((p) => (
+              <p>{p}</p>
+            ))}
+          </>
+        ))}
+      </div>
+
+      <h3>How I work</h3>
+      <ul class="prose">
+        {profile.howIWork.map((p) => (
+          <li>{p}</li>
+        ))}
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-journey">
+      <h2 id="h-journey">Journey</h2>
+      <ol role="list" class="entries">
+        {experience.map((e) => (
+          <li class="entry">
+            <h3>
+              {e.data.org}
+              {e.data.role && <span class="muted">, {e.data.role}</span>}
+            </h3>
+            <p class="meta">
+              <TodoText
+                text={dates(e.data.start, e.data.end)}
+                missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
+              />
+              {[e.data.mode, e.data.location].filter(Boolean).length > 0 && (
+                <span>, {[e.data.mode, e.data.location].filter(Boolean).join(', ')}</span>
+              )}
+              <span class="muted">
+                , era {e.data.era}, waveform {e.data.waveform}
+              </span>
+            </p>
+            <p class="summary">{e.data.summary}</p>
+            <ul class="prose">
+              {e.data.highlights.map((h) => (
+                <li>
+                  <TodoText text={h} />
+                </li>
+              ))}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-projects">
+      <h2 id="h-projects">Projects</h2>
+      <ol role="list" class="entries">
+        {projects.map((p) => (
+          <li class="entry">
+            <h3>
+              {p.data.title} {p.data.featured && <span class="tag">Featured</span>}
+            </h3>
+            <p class="summary">{p.data.summary}</p>
+            <dl class="facts">
+              <dt>Context</dt>
+              <dd>
+                <TodoText text={p.data.context} />
+              </dd>
+              <dt>Role</dt>
+              <dd>
+                <TodoText text={p.data.role} />
+              </dd>
+              <dt>Team</dt>
+              <dd>{p.data.team ?? '–'}</dd>
+              <dt>When</dt>
+              <dd>
+                <TodoText text={p.data.period} missing="date" />
+              </dd>
+              <dt>Stack</dt>
+              <dd>
+                {p.data.stack.map((s, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <TodoText text={s} />
+                  </>
+                ))}
+              </dd>
+              <dt>Diagram</dt>
+              <dd>{p.data.diagram ?? '–'}</dd>
+            </dl>
+            <details>
+              <summary>Case study text</summary>
+              <div class="prose case">
+                <p.Content components={{ Todo }} />
+              </div>
+            </details>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="h-skills">
+      <h2 id="h-skills">Skills, with proof</h2>
+      <div class="skills">
+        {skills.map((g) => (
+          <div>
+            <h3>{g.data.label}</h3>
+            <ul role="list">
+              {g.data.items.map((s) => (
+                <li>
+                  {s.name}{' '}
+                  <span class="muted">({[...s.experience, ...s.projects].map((r) => r.id).join(', ')})</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="h-certs">
+      <h2 id="h-certs">Certificates</h2>
+      <ul role="list" class="certs">
+        {certificates.map((c) => (
+          <li>
+            <strong>{c.data.issuer}</strong> {c.data.name}{' '}
+            <TodoText text={c.data.year ? String(c.data.year) : null} missing="year (Q15)" />
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .inv {
+      display: grid;
+      gap: var(--space-xl);
+      padding-block: var(--space-xl-2xl);
+    }
+    .inv > section {
+      display: grid;
+      gap: var(--space-s);
+      padding-block-start: var(--space-l);
+      border-block-start: var(--border);
+    }
+    .inv-head {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .inv-head .lead {
+      max-width: var(--measure);
+    }
+    h3 {
+      font-size: var(--step-1);
+      margin-block-start: var(--space-s);
+    }
+    h4 {
+      font-size: var(--step-0);
+    }
+    .facts {
+      display: grid;
+      grid-template-columns: minmax(7rem, max-content) 1fr;
+      gap: var(--space-3xs) var(--space-s);
+      max-width: var(--measure);
+    }
+    .facts dt {
+      color: var(--ink-muted);
+    }
+    .facts dd {
+      margin: 0;
+      min-inline-size: 0;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 30rem) {
+      .facts {
+        grid-template-columns: 1fr;
+      }
+      .facts dd {
+        margin-block-end: var(--space-2xs);
+      }
+    }
+    .entries {
+      display: grid;
+      gap: var(--space-l);
+    }
+    .entry {
+      display: grid;
+      gap: var(--space-2xs);
+    }
+    .entry h3 {
+      margin: 0;
+    }
+    .summary {
+      max-width: var(--measure);
+    }
+    .meta {
+      font-size: var(--step-n1);
+    }
+    .tag {
+      font-family: var(--font-text);
+      font-size: var(--step-n1);
+      font-weight: 500;
+      letter-spacing: 0;
+      padding: 0.1em 0.5em;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      color: var(--accent-text);
+      vertical-align: middle;
+    }
+    details summary {
+      cursor: pointer;
+      color: var(--accent-text);
+      min-block-size: 2.75rem;
+      display: flex;
+      align-items: center;
+    }
+    .case :global(h2) {
+      font-size: var(--step-1);
+    }
+    .skills {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+      gap: var(--space-m);
+    }
+    .certs {
+      display: grid;
+      gap: var(--space-2xs);
+    }
+  }
+</style>

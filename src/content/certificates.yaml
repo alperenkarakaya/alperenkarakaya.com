@@ -1,0 +1,43 @@
+# Certificates. Years and credential URLs unknown so far (Q15).
+- id: google-ai-academy
+  name: AI & Technology Academy
+  issuer: Google
+  year: null
+  url: null
+  topics: [AI, project management]
+  order: 1
+- id: microsoft-ai-innovators
+  name: AI Innovators
+  issuer: Microsoft
+  year: null
+  url: null
+  topics: [AI, Azure, agents]
+  order: 2
+- id: commencis-aws-cloudcamp
+  name: AWS CloudCamp
+  issuer: Commencis
+  year: null
+  url: null
+  topics: [AWS, cloud]
+  order: 3
+- id: akbank-genai-bootcamp
+  name: Generative AI Bootcamp
+  issuer: Akbank
+  year: null
+  url: null
+  topics: [RAG, LLM integration]
+  order: 4
+- id: global-ai-hub-first-step
+  name: First Step to AI
+  issuer: Global AI Hub
+  year: null
+  url: null
+  topics: [AI fundamentals]
+  order: 5
+- id: isbank-banking-simulation
+  name: New Generation Banking Simulation
+  issuer: İş Bankası
+  year: null
+  url: null
+  topics: [banking]
+  order: 6

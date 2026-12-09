@@ -1,6 +1,8 @@
 // @ts-check
 import { defineConfig, fontProviders } from 'astro/config';
 
+import mdx from '@astrojs/mdx';
+
 /**
  * Self-hosted variable fonts (OFL), served from the installed @fontsource-variable
  * packages. Each family is split into Latin + Latin-Ext so Turkish (ğ ş İ) works
@@ -39,6 +41,7 @@ export default defineConfig({
   trailingSlash: 'never',
   build: { format: 'file' },
   devToolbar: { enabled: false },
+
   fonts: [
     {
       provider: fontProviders.local(),
@@ -80,4 +83,6 @@ export default defineConfig({
       },
     },
   ],
+
+  integrations: [mdx()],
 });

@@ -1,0 +1,74 @@
+# Skills, grouped. Every item must point to where it was used (experience and/or project ids).
+# No proof, no skill.
+- id: ai
+  label: AI & agents
+  order: 1
+  items:
+    - name: CrewAI
+      projects: [kobi-assistant]
+    - name: RAG
+      experience: [microsoft]
+      projects: [marketing-campaign-planner]
+    - name: Vector databases
+      projects: [marketing-campaign-planner]
+    - name: MCP
+      experience: [bsh]
+    - name: Gemini
+      projects: [kobi-assistant, partial-discharge-detector]
+    - name: Azure Local Foundry
+      experience: [microsoft]
+      projects: [marketing-campaign-planner]
+- id: cloud
+  label: Cloud & operations
+  order: 2
+  items:
+    - name: AWS
+      experience: [bsh]
+    - name: Azure
+      experience: [microsoft]
+    - name: DataDog
+      experience: [bsh]
+    - name: CloudWatch
+      experience: [bsh]
+    - name: GitHub
+      experience: [bsh]
+- id: data
+  label: Data & APIs
+  order: 3
+  items:
+    - name: SQL (Oracle SQL, PostgreSQL)
+      experience: [bsh]
+    - name: REST
+      experience: [bsh]
+    - name: GraphQL
+      experience: [bsh]
+    - name: SOAP
+      experience: [bsh]
+    - name: YouTube Data API
+      projects: [marketing-campaign-planner]
+    - name: Telegram & WhatsApp APIs
+      projects: [kobi-assistant]
+- id: languages
+  label: Languages
+  order: 4
+  items:
+    - name: Python
+      experience: [bsh]
+      projects: [kobi-assistant, marketing-campaign-planner]
+    - name: TypeScript
+      projects: [marketing-campaign-planner]
+    - name: Java
+      experience: [bsh]
+- id: people
+  label: Working with people
+  order: 5
+  items:
+    - name: Technical documentation in English
+      experience: [bsh]
+    - name: Live training sessions in English
+      experience: [bsh]
+    - name: Team leadership
+      experience: [google, web3]
+      projects: [kobi-assistant]
+    - name: Remote team coordination
+      experience: [web3]

@@ -1,0 +1,47 @@
+# Profile and long-form copy. DRAFT: wording awaits Alperen's review.
+# Facts here must trace back to the CV or the brief.
+en:
+  name: Alperen Karakaya
+  location: Istanbul, Türkiye
+  email: mail@alperenkarakaya.com
+  hero:
+    greeting: Hi, I'm Alperen.
+    line: I build AI agents that turn messy input into decisions.
+  signature: I don't just code; I build value.
+  intro:
+    - I'm an electrical and electronics engineer. I work where raw data turns into something you can act on, with agents, RAG and the cloud.
+    - My path wasn't a straight line. I started in Web3 markets, moved into enterprise data at BSH, then went deep on applied AI through the Google AI & Technology Academy and Microsoft AI Innovators.
+  about:
+    - heading: I didn't start in a classroom
+      body:
+        - I started in Web3 markets. For about two years I analyzed NFT market trends, managed communities and coordinated remote teams as a project lead. I did market analysis for the White Rabbit community and handled partnerships for PlanetSly.
+        - It taught me to read noisy signals, and to get work done with people I'd never met in person.
+    - heading: Then, enterprise data
+      body:
+        - In 2024 I joined BSH (Bosch-Siemens Home Appliances) as a long-term data intern. I worked on data transmission, distribution and integration, built and tested APIs end to end, and kept systems healthy with DataDog and CloudWatch.
+        - I also ran live sessions in English so other teams could build their own projects on our systems, and I wrote the documentation they used.
+    - heading: Then, agents
+      body:
+        - At BSH I helped bring GenAI, agentic AI and MCP into our QA process. That pulled me toward applied AI. I joined the Google AI & Technology Academy, then Microsoft AI Innovators, and built agent and RAG projects with my teams.
+    - heading: How much I didn't know
+      body:
+        - The Academy showed me how much I still didn't know, about the industry and about AI itself. So I went deeper. More reading, more building, more questions.
+    - heading: The thread
+      body:
+        - Electrical engineers think in signals. Something noisy comes in, and something useful should come out. Markets, data pipelines, partial discharge spectra, invoice photos sent over WhatsApp. Different inputs, same job.
+  howIWork:
+    - I explain what I build. Live sessions and English documentation were part of my job at BSH, not an afterthought.
+    - I automate the boring parts. When a task repeats, I write a Python script and share it with the team.
+    - I lead when it helps. I led my team in two of my three Academy projects.
+    - I watch what happens after launch, with monitoring, alerts and data accuracy.
+  lookingFor: 'TODO(alperen): what you are looking for now: role type and location (CONTENT_QUESTIONS Q17).'
+  education:
+    school: Istanbul University-Cerrahpaşa
+    degree: Electrical & Electronics Engineering
+    start: 2021
+    end: 2026
+    status: Graduated
+  socials:
+    linkedin: null # TODO(alperen): LinkedIn URL (Q10)
+    github: null # TODO(alperen): GitHub URL (Q10)
+  copyStatus: draft
