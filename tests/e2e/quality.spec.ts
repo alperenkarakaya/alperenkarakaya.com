@@ -70,3 +70,10 @@ test('skip link is first in tab order and moves focus to main', async ({ page: p
   await p.keyboard.press('Enter');
   await expect(p.locator('#main')).toBeFocused();
 });
+
+test('non-production builds are not indexable', async ({ page }) => {
+  for (const { path } of PAGES) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
+  }
+});

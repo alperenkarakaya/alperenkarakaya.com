@@ -15,6 +15,12 @@ interface Props {
 }
 
 const { title, description, noindex = false } = Astro.props;
+/**
+ * Only a build with SITE_ENV=production may be indexed. Every other build (local, Cloudflare
+ * Pages previews on *.pages.dev) gets a robots noindex meta tag, on top of the X-Robots-Tag
+ * header in public/_headers. Set SITE_ENV=production only when the real domain goes live.
+ */
+const indexable = process.env['SITE_ENV'] === 'production' && !noindex;
 const fullTitle = title ? `${title} – ${site.name}` : site.name;
 const cleanPath = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
 const canonical = new URL(cleanPath, site.url).href.replace(/\/$/, '');
@@ -41,7 +47,7 @@ const preloads = (['--font-funnel', '--font-atkinson'] as const)
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {!indexable && <meta name="robots" content="noindex, nofollow" />}
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#f8f6f1" media="(prefers-color-scheme: light)" />
     <meta name="theme-color" content="#161e26" media="(prefers-color-scheme: dark)" />
