@@ -4,6 +4,7 @@
 # Overlapping dates become parallel lanes on the journey trace.
 - id: web3
   org: NFT & blockchain markets
+  short: Web3
   role: Project lead & market analyst
   kind: independent
   mode: null
@@ -24,6 +25,7 @@
 
 - id: sca
   org: SCA Social & TNC Group
+  short: SCA Social & TNC
   role: null # TODO(alperen): role title (Q5)
   kind: program
   mode: null
@@ -41,6 +43,7 @@
 
 - id: bsh
   org: BSH Home Appliances Group
+  short: BSH
   role: Cloud & Data Engineering Long Term Intern
   kind: work
   mode: Hybrid
@@ -64,6 +67,7 @@
 
 - id: google
   org: Google AI & Technology Academy
+  short: Google AI & Technology Academy
   orgLocal: Yapay Zeka ve Teknoloji Akademisi
   role: Artificial Intelligence Trainee
   kind: program
@@ -86,6 +90,7 @@
 
 - id: microsoft
   org: Microsoft AI Innovators
+  short: Microsoft AI Innovators
   role: null
   kind: program
   mode: Remote
@@ -106,6 +111,7 @@
 
 - id: mckinsey-forward
   org: McKinsey & Company, Forward Program
+  short: McKinsey Forward
   role: Forward Learner
   kind: program
   mode: null
@@ -120,6 +126,7 @@
 
 - id: kyb-digital-academy
   org: Kalkınma Yatırım Bankası, Digital Academy
+  short: KYB Digital Academy
   role: Participant
   kind: program
   mode: null
@@ -134,6 +141,7 @@
 
 - id: commencis-cloudcamp
   org: Commencis CloudCamp
+  short: Commencis CloudCamp
   role: Participant
   kind: program
   mode: Online

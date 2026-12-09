@@ -54,6 +54,8 @@ const experience = defineCollection({
   schema: z.object({
     /** Organisation or program as shown on the site (program names, not "Intern, Google"). */
     org: z.string(),
+    /** Short name for tight spaces such as journey labels. */
+    short: z.string(),
     /** Local-language name of the organisation or program, if useful. */
     orgLocal: z.string().optional(),
     /** Optional role title. Omitted where the program name says it all. */
@@ -69,6 +71,7 @@ const experience = defineCollection({
     /** Journey placement. Entries without dates or era stay off the journey trace until known. */
     era: z.enum(['web3', 'enterprise', 'ai']).nullable().default(null),
     /** Journey trace shape for this segment. */
+    /** Journey trace shape. null = drawn as a short blip. */
     waveform: z.enum(['noise', 'square', 'rise', 'carrier']).nullable().default(null),
     /** Facts waiting on Alperen, shown as a TODO marker on review pages. */
     pending: z.string().optional(),
@@ -77,6 +80,31 @@ const experience = defineCollection({
     highlights: z.array(z.string()).min(1),
     projects: z.array(reference('projects')).default([]),
     order: z.number(),
+    copyStatus,
+  }),
+});
+
+/* ------------------------------------------------------------------- home */
+/** Home page UI copy (headings, short intros, calls to action). */
+const home = defineCollection({
+  loader: file('src/content/home.yaml'),
+  schema: z.object({
+    projects: z.object({ heading: z.string(), all: z.string() }),
+    journey: z.object({
+      heading: z.string(),
+      intro: z.string(),
+      ch1: z.string(),
+      ch2: z.string(),
+      leadIn: z.string(),
+      education: z.string(),
+      listLabel: z.string(),
+      caseStudy: z.string(),
+      previous: z.string(),
+      next: z.string(),
+    }),
+    skills: z.object({ heading: z.string(), intro: z.string() }),
+    certificates: z.object({ heading: z.string() }),
+    contact: z.object({ heading: z.string(), body: z.string() }),
     copyStatus,
   }),
 });
@@ -167,4 +195,4 @@ const notes = defineCollection({
   }),
 });
 
-export const collections = { profile, experience, projects, earlyWork, certificates, skills, notes };
+export const collections = { profile, home, experience, projects, earlyWork, certificates, skills, notes };

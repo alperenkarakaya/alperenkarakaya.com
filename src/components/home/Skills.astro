@@ -1,0 +1,101 @@
+---
+/** Skills, each with where it was used (proof). Names resolve from experience and project entries. */
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  groups: CollectionEntry<'skills'>[];
+  experience: CollectionEntry<'experience'>[];
+  projects: CollectionEntry<'projects'>[];
+  copy: { heading: string; intro: string };
+}
+const { groups, experience, projects, copy } = Astro.props;
+const name = (r: { collection: string; id: string }) =>
+  r.collection === 'projects'
+    ? (projects.find((p) => p.id === r.id)?.data.title ?? r.id)
+    : (experience.find((e) => e.id === r.id)?.data.short ?? r.id);
+const href = (r: { collection: string; id: string }) =>
+  r.collection === 'projects' ? `#p-${r.id}` : `#j-${r.id}`;
+---
+
+<section class="skills section" id="skills" aria-labelledby="skills-title">
+  <div class="container">
+    <div class="skills__head">
+      <h2 id="skills-title">{copy.heading}</h2>
+      <p class="muted">{copy.intro}</p>
+    </div>
+    <div class="skills__groups">
+      {groups.map((g) => (
+        <section aria-labelledby={`s-${g.id}`} class="group">
+          <h3 id={`s-${g.id}`}>{g.data.label}</h3>
+          <ul role="list">
+            {g.data.items.map((it) => {
+              const refs = [...it.experience, ...it.projects];
+              return (
+                <li>
+                  <span class="skill">{it.name}</span>
+                  <span class="proof">
+                    Used in{' '}
+                    {refs.map((r, i) => (
+                      <>
+                        {i > 0 && (i === refs.length - 1 ? ' and ' : ', ')}
+                        <a href={href(r)}>{name(r)}</a>
+                      </>
+                    ))}
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .skills__head {
+      display: grid;
+      gap: var(--space-xs);
+      max-inline-size: var(--measure);
+      margin-block-end: var(--space-l);
+    }
+    .skills__groups {
+      display: grid;
+      gap: var(--space-l) var(--gutter);
+    }
+    @media (min-width: 40rem) {
+      .skills__groups {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (min-width: 64rem) {
+      .skills__groups {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .group h3 {
+      font-size: var(--step-1);
+      padding-block-end: var(--space-2xs);
+      border-block-end: 1px solid var(--line-strong);
+      margin-block-end: var(--space-xs);
+    }
+    .group ul {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .group li {
+      display: grid;
+    }
+    .skill {
+      font-weight: 600;
+    }
+    .proof {
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+    }
+    .proof a {
+      color: inherit;
+    }
+  }
+</style>

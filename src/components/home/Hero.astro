@@ -1,0 +1,208 @@
+---
+/**
+ * Hero: real HTML text (the LCP element) above a subtle scope trace.
+ * The static SVG is the final state; with motion allowed, a canvas replays noise settling into it once.
+ */
+import { tracePath } from '../../lib/trace';
+
+interface Props {
+  greeting: string;
+  line: string;
+  headline: string;
+  location: string;
+}
+const { greeting, line, headline, location } = Astro.props;
+const d = tracePath(1000, 96);
+---
+
+<section class="hero container" aria-labelledby="hero-title">
+  <h1 id="hero-title">{greeting}</h1>
+  <p class="hero__line">{line}</p>
+  <p class="hero__meta">
+    {headline}, based in {location}
+  </p>
+  <div class="hero__trace" aria-hidden="true" data-hero-trace>
+    <svg viewBox="0 0 1000 96" preserveAspectRatio="none" class="hero__svg">
+      <line x1="0" y1="48" x2="1000" y2="48" class="hero__axis"></line>
+      <path d={d} class="hero__path"></path>
+    </svg>
+    <canvas class="hero__canvas" hidden></canvas>
+  </div>
+</section>
+
+<script>
+  import { cleanSignal, noise } from '../../lib/trace';
+
+  const root = document.querySelector<HTMLElement>('[data-hero-trace]');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (root && !reduce) {
+    const canvas = root.querySelector('canvas');
+    const svg = root.querySelector('svg');
+    const ctx = canvas?.getContext('2d');
+    if (canvas && svg && ctx) start(root, canvas, svg, ctx);
+  }
+
+  function start(
+    root: HTMLElement,
+    canvas: HTMLCanvasElement,
+    svg: SVGSVGElement,
+    ctx: CanvasRenderingContext2D,
+  ) {
+    const SETTLE_MS = 1400;
+    const IDLE_MS = 30_000;
+    let w = 0;
+    let h = 0;
+    let color = '';
+    let axisColor = '';
+    let t0 = 0;
+    let lastInput = 0;
+    let raf = 0;
+    let visible = true;
+    let pointerX = -1;
+
+    const readColors = () => {
+      // Computed colours are resolved (light-dark() already applied), so canvas can use them.
+      color = getComputedStyle(root).color;
+      const axis = svg.querySelector('.hero__axis');
+      axisColor = axis ? getComputedStyle(axis).stroke : color;
+    };
+
+    const resize = () => {
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const rect = root.getBoundingClientRect();
+      w = rect.width;
+      h = rect.height;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    const draw = (now: number) => {
+      const elapsed = now - t0;
+      const settle = Math.min(1, elapsed / SETTLE_MS);
+      const noiseAmt = (1 - settle) ** 2;
+      const phase = elapsed > SETTLE_MS ? ((elapsed - SETTLE_MS) / 24_000) % 1 : 0;
+      const mid = h / 2;
+      const amp = h * 0.36;
+
+      ctx.clearRect(0, 0, w, h);
+      ctx.strokeStyle = axisColor;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, mid);
+      ctx.lineTo(w, mid);
+      ctx.stroke();
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.5;
+      ctx.lineJoin = 'round';
+      ctx.beginPath();
+      const step = Math.max(1, w / 500);
+      for (let px = 0; px <= w; px += step) {
+        const x = px / w;
+        let y = cleanSignal(x, phase) + noise(x, elapsed / 1000) * noiseAmt * 0.9;
+        if (pointerX >= 0) y += Math.exp(-(((px - pointerX) / 40) ** 2)) * 0.18 * Math.sin(elapsed / 120);
+        const py = mid - y * amp;
+        if (px === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const idle = now - lastInput > IDLE_MS && elapsed > SETTLE_MS;
+      if (visible && !document.hidden && !idle) raf = requestAnimationFrame(draw);
+      else raf = 0;
+    };
+
+    const kick = () => {
+      lastInput = performance.now();
+      if (!raf && visible && !document.hidden) raf = requestAnimationFrame(draw);
+    };
+
+    const begin = () => {
+      readColors();
+      resize();
+      canvas.hidden = false;
+      svg.style.visibility = 'hidden';
+      t0 = performance.now();
+      kick();
+    };
+
+    new ResizeObserver(() => {
+      resize();
+      kick();
+    }).observe(root);
+    new IntersectionObserver(([e]) => {
+      visible = !!e?.isIntersecting;
+      if (visible) kick();
+    }).observe(root);
+    document.addEventListener('visibilitychange', kick);
+    root.parentElement?.addEventListener('pointermove', (e) => {
+      const r = root.getBoundingClientRect();
+      pointerX = e.clientY >= r.top - 80 && e.clientY <= r.bottom + 40 ? e.clientX - r.left : -1;
+      kick();
+    });
+    root.parentElement?.addEventListener('pointerleave', () => (pointerX = -1));
+    new MutationObserver(() => {
+      readColors();
+      kick();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+      readColors();
+      kick();
+    });
+
+    if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 600 });
+    else setTimeout(begin, 200);
+  }
+</script>
+
+<style>
+  @layer components {
+    .hero {
+      display: grid;
+      gap: var(--space-s);
+      padding-block: var(--space-2xl-3xl) var(--space-xl);
+    }
+    .hero h1 {
+      font-size: var(--step-5);
+      max-inline-size: 16ch;
+    }
+    .hero__line {
+      font-size: var(--step-2);
+      font-family: var(--font-display);
+      font-weight: 400;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
+      max-inline-size: 24ch;
+      color: var(--ink);
+    }
+    .hero__meta {
+      color: var(--ink-muted);
+    }
+    .hero__trace {
+      position: relative;
+      block-size: clamp(4.5rem, 8vw, 6rem);
+      margin-block-start: var(--space-l);
+      color: var(--accent);
+    }
+    .hero__svg,
+    .hero__canvas {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+    .hero__path {
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+    }
+    .hero__axis {
+      stroke: var(--line);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+  }
+</style>

@@ -1,33 +1,143 @@
 ---
-/**
- * Phase 2 shell. The real home sections (hero trace, projects, journey…) arrive in phase 4.
- * Copy is DRAFT (CONTENT_QUESTIONS Q16) and moves into content files in phase 3.
- */
+/** Home: hero, selected projects, journey (CH1/CH2), skills, certificates, contact. Copy is DRAFT. */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/home/Hero.astro';
+import Projects from '../components/home/Projects.astro';
+import Journey from '../components/home/Journey.astro';
+import Skills from '../components/home/Skills.astro';
+import CopyEmail from '../components/ui/CopyEmail.astro';
+import TodoText from '../components/ui/TodoText.astro';
+import {
+  assertReferences,
+  getEarlyWork,
+  getExperience,
+  getHome,
+  getProfile,
+  getProjects,
+  getPublicCertificates,
+  getSkills,
+} from '../lib/content';
+
+await assertReferences();
+const [profile, home, experience, projects, earlyWork, skills, certificates] = await Promise.all([
+  getProfile(),
+  getHome(),
+  getExperience(),
+  getProjects(),
+  getEarlyWork(),
+  getSkills(),
+  getPublicCertificates(),
+]);
 ---
 
-<BaseLayout description="Alperen Karakaya: electrical engineer building AI agents that turn messy input into decisions. Istanbul, Türkiye.">
-  <section class="container section shell">
-    <h1>Hi, I'm Alperen.</h1>
-    <p class="lead muted">I build AI agents that turn messy input into decisions.</p>
-    <p class="note label">Draft copy. Site under construction.</p>
+<BaseLayout description={`${profile.name}: ${profile.hero.line} ${profile.location}.`}>
+  <Hero
+    greeting={profile.hero.greeting}
+    line={profile.hero.line}
+    headline={profile.headline}
+    location={profile.location}
+  />
+
+  <section class="container" aria-label="Introduction">
+    <div class="intro">
+      {profile.intro.map((p) => (
+        <p>{p}</p>
+      ))}
+    </div>
+  </section>
+
+  <Projects projects={projects} earlyWork={earlyWork} copy={home.projects} />
+
+  <Journey
+    entries={experience}
+    projects={projects}
+    education={{ start: profile.education.start, end: profile.education.end }}
+    copy={home.journey}
+  />
+
+  <Skills groups={skills} experience={experience} projects={projects} copy={home.skills} />
+
+  <section class="section" aria-labelledby="certs-title">
+    <div class="container">
+      <h2 id="certs-title">{home.certificates.heading}</h2>
+      <ul role="list" class="certs">
+        {certificates.map((c) => (
+          <li>
+            <span class="cert__name">{c.data.name}</span>
+            <span class="muted">
+              <TodoText text={c.data.issuer} />
+              {c.data.year && `, ${c.data.year}`}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section contact" id="contact" aria-labelledby="contact-title">
+    <div class="container contact__inner">
+      <h2 id="contact-title">{home.contact.heading}</h2>
+      <p class="lead">
+        <TodoText text={profile.lookingFor} />
+      </p>
+      <p>{home.contact.body}</p>
+      <CopyEmail class="contact__email" />
+      <p class="contact__links">
+        {profile.socials.linkedin && <a href={profile.socials.linkedin}>LinkedIn</a>}
+        {profile.socials.github && <a href={profile.socials.github}>GitHub</a>}
+      </p>
+    </div>
   </section>
 </BaseLayout>
 
 <style>
   @layer components {
-    .shell {
-      --stack-gap: var(--space-s);
+    .intro {
       display: grid;
       gap: var(--space-s);
-      padding-block: var(--space-2xl-3xl);
+      max-inline-size: 52ch;
+      font-size: var(--step-1);
+      line-height: 1.45;
     }
-    .shell h1 {
-      font-size: var(--step-5);
+    .certs {
+      display: grid;
+      margin-block-start: var(--space-m);
+      border-block-start: 1px solid var(--line);
     }
-    .note {
-      margin-block-start: var(--space-l);
-      color: var(--accent-text);
+    .certs li {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0 var(--space-s);
+      padding-block: var(--space-xs);
+      border-block-end: 1px solid var(--line);
+    }
+    .cert__name {
+      font-weight: 600;
+    }
+    .contact__inner {
+      display: grid;
+      gap: var(--space-s);
+      justify-items: start;
+    }
+    .contact__inner {
+      min-inline-size: 0;
+    }
+    .contact__inner > * {
+      max-inline-size: min(40ch, 100%);
+      overflow-wrap: break-word;
+    }
+    .contact__inner > h2 {
+      max-inline-size: none;
+    }
+    .contact :global(.contact__email a) {
+      font-size: var(--step-2);
+      overflow-wrap: anywhere;
+      font-family: var(--font-display);
+    }
+    .contact__links {
+      display: flex;
+      gap: var(--space-s);
     }
   }
 </style>

@@ -1,0 +1,624 @@
+---
+/**
+ * Journey: CH1 (Experience) and CH2 (Programs & Academies) as scope lanes.
+ *
+ * Accessibility / progressive enhancement:
+ * - The entry list (<nav>) and the entry <article>s carry all content and work without JS.
+ * - The scope chart is a visual layer (aria-hidden). Its segments are links to the same articles,
+ *   so mouse users can click shapes; keyboard and screen-reader users use the list.
+ * - With JS on wide screens, the articles become a master-detail panel with previous/next.
+ * - Every segment has a static shape and a visible label; the draw-in is decoration only.
+ */
+import type { CollectionEntry } from 'astro:content';
+import { buildJourney, LEAD_IN, TRACK_H, WIDTH, type Segment } from '../../lib/journey';
+import { formatYearMonth } from '../../lib/content';
+import TodoText from '../ui/TodoText.astro';
+
+interface Props {
+  entries: CollectionEntry<'experience'>[];
+  projects: CollectionEntry<'projects'>[];
+  education: { start: string | null; end: string | null };
+  copy: {
+    heading: string;
+    intro: string;
+    ch1: string;
+    ch2: string;
+    leadIn: string;
+    education: string;
+    listLabel: string;
+    caseStudy: string;
+    previous: string;
+    next: string;
+  };
+}
+
+const { entries, projects, education, copy } = Astro.props;
+const now = new Date();
+const axisEnd = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+const model = buildJourney(entries, { axisStart: '2021-09', axisEnd, education });
+
+const pct = (x: number) => `${((x / WIDTH) * 100).toFixed(3)}%`;
+const titleOf = (id: string) => projects.find((p) => p.id === id)?.data.title ?? id;
+
+/** Greedy label rows per track, sized for a ~1000px track (desktop only). */
+const CHAR = 7.4;
+function labelRows(segs: Segment[]) {
+  const rows: number[] = [];
+  return segs.map((s) => {
+    const w = s.short.length * CHAR + 10;
+    // Labels that would run past the right edge are anchored to the segment's end instead.
+    const alignEnd = s.x0 + w > WIDTH;
+    const start = alignEnd ? s.x1 - w : s.x0;
+    const end = start + w;
+    let row = rows.findIndex((r) => r <= start);
+    if (row === -1) {
+      row = rows.length;
+      rows.push(end);
+    } else rows[row] = end;
+    return { seg: s, row, alignEnd };
+  });
+}
+
+const lanes = model.channels.map((c) => ({
+  ...c,
+  label: c.id === 'CH1' ? copy.ch1 : copy.ch2,
+  tracks: Array.from({ length: c.tracks }, (_, t) => {
+    const segs = model.segments.filter((s) => s.channel === c.id && s.track === t);
+    const labelled = labelRows(segs);
+    return { segs, labelled, rows: Math.max(1, ...labelled.map((l) => l.row + 1)) };
+  }),
+}));
+
+const dateText = (e: CollectionEntry<'experience'>) =>
+  e.data.start ? `${formatYearMonth(e.data.start)} – ${formatYearMonth(e.data.end) ?? 'now'}` : null;
+const channelOf = (e: CollectionEntry<'experience'>) => (e.data.kind === 'program' ? 'CH2' : 'CH1');
+const yearOf = (e: CollectionEntry<'experience'>) =>
+  e.data.start
+    ? e.data.start.slice(0, 4) === e.data.end?.slice(0, 4)
+      ? e.data.start.slice(0, 4)
+      : `${e.data.start.slice(0, 4)}–${e.data.end?.slice(0, 4) ?? 'now'}`
+    : (e.data.durationNote ?? 'Undated');
+---
+
+<section class="journey section" id="journey" aria-labelledby="journey-title" data-journey>
+  <div class="container">
+    <div class="journey__head">
+      <h2 id="journey-title">{copy.heading}</h2>
+      <p class="journey__intro">{copy.intro}</p>
+    </div>
+
+    <div class="scope" aria-hidden="true" data-scope>
+      {lanes.map((lane) => (
+        <div class="lane">
+          <div class="lane__label">
+            <span class="channel">{lane.id}</span>
+            <span class="label">{lane.label}</span>
+          </div>
+          <div class="lane__body">
+            {lane.tracks.map((track) => (
+              <div class="track">
+                <svg viewBox={`0 0 ${WIDTH} ${TRACK_H}`} preserveAspectRatio="none" class="track__svg">
+                  {model.ticks.map((t) => (
+                    <line x1={t.x} x2={t.x} y1="0" y2={TRACK_H} class="grid" />
+                  ))}
+                  <line x1={LEAD_IN} x2={LEAD_IN} y1="4" y2={TRACK_H - 4} class="lead-in" />
+                  <line x1="0" x2={WIDTH} y1={TRACK_H / 2} y2={TRACK_H / 2} class="baseline" />
+                  {track.segs.map((s) => (
+                    <path
+                      d={s.path}
+                      class:list={['seg', `seg--${s.waveform}`]}
+                      data-id={s.id}
+                      pathLength="1"
+                      style={`--i: ${s.order}`}
+                    />
+                  ))}
+                </svg>
+                {track.segs.map((s) => (
+                  <a
+                    class="hit"
+                    href={`#j-${s.id}`}
+                    data-id={s.id}
+                    tabindex="-1"
+                    style={`left: ${pct(s.x0)}; width: ${pct(s.x1 - s.x0)}`}
+                  />
+                ))}
+                <div class="labels" style={`--rows: ${track.rows}`}>
+                  {track.labelled.map(({ seg, row, alignEnd }) => (
+                    <a
+                      class="seg-label"
+                      href={`#j-${seg.id}`}
+                      data-id={seg.id}
+                      tabindex="-1"
+                      style={
+                        alignEnd
+                          ? `right: ${pct(WIDTH - seg.x1)}; --row: ${row}`
+                          : `left: ${pct(seg.x0)}; --row: ${row}`
+                      }
+                    >
+                      {seg.short}
+                    </a>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+
+      {model.education && (
+        <div class="lane lane--edu">
+          <div class="lane__label">
+            <span class="label">Education</span>
+          </div>
+          <div class="lane__body">
+            <div
+              class="edu"
+              style={`left: ${pct(model.education.x0)}; width: ${pct(model.education.x1 - model.education.x0)}`}
+            >
+              <span>{copy.education}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div class="lane lane--axis">
+        <div class="lane__label"></div>
+        <div class="lane__body axis">
+          <span class="axis__lead" style={`width: ${pct(LEAD_IN)}`}>
+            {copy.leadIn}
+          </span>
+          {model.ticks.map((t) => (
+            <span class="axis__tick" style={`left: ${pct(t.x)}`}>
+              {t.label}
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+
+    <div class="journey__detail">
+      <nav class="journey__list" aria-label={copy.listLabel}>
+        <ol role="list">
+          {model.entries.map((e) => (
+            <li>
+              <a href={`#j-${e.id}`} data-id={e.id}>
+                <span class="channel">{channelOf(e)}</span>
+                <span class="journey__list-name">{e.data.short}</span>
+                <span class="journey__list-year">{yearOf(e)}</span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <div class="journey__panels" aria-live="polite">
+        {model.entries.map((e, i) => (
+          <article class="entry" id={`j-${e.id}`} data-id={e.id} aria-labelledby={`j-${e.id}-title`}>
+            <p class="entry__channel">
+              <span class="channel">{channelOf(e)}</span>{' '}
+              <span class="label">{channelOf(e) === 'CH1' ? copy.ch1 : copy.ch2}</span>
+            </p>
+            <h3 id={`j-${e.id}-title`}>
+              {e.data.org}
+              {e.data.orgLocal && <span class="entry__local"> ({e.data.orgLocal})</span>}
+            </h3>
+            <p class="entry__meta">
+              {e.data.role && <span>{e.data.role}</span>}
+              <span>
+                <TodoText
+                  text={dateText(e)}
+                  missing={`dates${e.data.durationNote ? ` (${e.data.durationNote})` : ''}`}
+                />
+              </span>
+              {e.data.mode && <span>{e.data.mode}</span>}
+            </p>
+            <p class="entry__summary">
+              <TodoText text={e.data.summary} />
+            </p>
+            <ul class="entry__highlights">
+              {e.data.highlights.map((h) => (
+                <li>
+                  <TodoText text={h} />
+                </li>
+              ))}
+            </ul>
+            {e.data.pending && (
+              <p>
+                <TodoText text={e.data.pending} />
+              </p>
+            )}
+            {e.data.projects.length > 0 && (
+              <ul role="list" class="entry__cases">
+                {e.data.projects.map((p) => (
+                  <li>
+                    {copy.caseStudy} <a href={`#p-${p.id}`}>{titleOf(p.id)}</a>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <div class="entry__nav" hidden>
+              <button type="button" data-step="-1" disabled={i === 0}>
+                {copy.previous}
+              </button>
+              <button type="button" data-step="1" disabled={i === model.entries.length - 1}>
+                {copy.next}
+              </button>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-journey]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const scope = root.querySelector<HTMLElement>('[data-scope]');
+    const articles = [...root.querySelectorAll<HTMLElement>('article.entry')];
+    const ids = articles.map((a) => a.dataset.id ?? '');
+    const wide = window.matchMedia('(min-width: 64rem)');
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let active = ids[0] ?? '';
+
+    const render = () => {
+      const enhanced = wide.matches;
+      root.toggleAttribute('data-enhanced', enhanced);
+      for (const a of articles) {
+        a.hidden = enhanced && a.dataset.id !== active;
+        const nav = a.querySelector<HTMLElement>('.entry__nav');
+        if (nav) nav.hidden = !enhanced;
+      }
+      for (const el of root.querySelectorAll<HTMLElement>('[data-id]')) {
+        if (el.tagName === 'ARTICLE') continue;
+        const on = enhanced && el.dataset.id === active;
+        el.toggleAttribute('data-active', on);
+        if (el.closest('.journey__list')) {
+          if (on) el.setAttribute('aria-current', 'true');
+          else el.removeAttribute('aria-current');
+        }
+      }
+    };
+
+    const select = (id: string, focusPanel = false) => {
+      if (!ids.includes(id)) return;
+      active = id;
+      render();
+      if (focusPanel)
+        articles
+          .find((a) => a.dataset.id === id)
+          ?.querySelector('h3')
+          ?.focus();
+    };
+
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const step = target.closest<HTMLButtonElement>('button[data-step]');
+      if (step) {
+        const next = ids[ids.indexOf(active) + Number(step.dataset.step)];
+        if (next) select(next);
+        root.querySelector<HTMLElement>(`.journey__list a[data-id="${next}"]`)?.focus();
+        return;
+      }
+      const link = target.closest<HTMLAnchorElement>('a[data-id]');
+      if (link && wide.matches) {
+        e.preventDefault();
+        select(link.dataset.id ?? '');
+      }
+    });
+
+    // Hover a segment or its label to preview the highlight.
+    scope?.addEventListener('pointerover', (e) => {
+      const id = (e.target as HTMLElement).closest<HTMLElement>('[data-id]')?.dataset.id;
+      for (const el of scope.querySelectorAll<HTMLElement>('[data-id]'))
+        el.toggleAttribute('data-hover', el.dataset.id === id);
+    });
+    scope?.addEventListener('pointerleave', () => {
+      for (const el of scope.querySelectorAll<HTMLElement>('[data-hover]')) el.removeAttribute('data-hover');
+    });
+
+    for (const a of articles) a.querySelector('h3')?.setAttribute('tabindex', '-1');
+    wide.addEventListener('change', render);
+    render();
+
+    // One orchestrated moment: draw the traces in chronological order when first seen.
+    if (scope && !reduce && 'IntersectionObserver' in window) {
+      const r = scope.getBoundingClientRect();
+      if (r.top > window.innerHeight) {
+        scope.classList.add('is-armed');
+        const io = new IntersectionObserver(
+          ([entry]) => {
+            if (entry?.isIntersecting) {
+              scope.classList.add('is-drawn');
+              io.disconnect();
+            }
+          },
+          { threshold: 0.35 },
+        );
+        io.observe(scope);
+      }
+    }
+  }
+</script>
+
+<style>
+  @layer components {
+    .journey__head {
+      display: grid;
+      gap: var(--space-xs);
+      max-inline-size: var(--measure);
+      margin-block-end: var(--space-l);
+    }
+    .journey__intro {
+      color: var(--ink-muted);
+    }
+
+    /* ---------------- scope chart ---------------- */
+    .scope {
+      --label-col: 11rem;
+      display: grid;
+      gap: var(--space-2xs);
+      padding: var(--space-s) var(--space-s) var(--space-2xs);
+      background: var(--surface-sunken);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .lane {
+      display: grid;
+      grid-template-columns: var(--label-col) minmax(0, 1fr);
+      gap: var(--space-s);
+      align-items: start;
+    }
+    .lane + .lane:not(.lane--axis, .lane--edu) {
+      border-block-start: 1px dashed var(--line);
+      padding-block-start: var(--space-2xs);
+    }
+    .lane__label {
+      display: grid;
+      gap: 0.1em;
+      padding-block-start: var(--space-2xs);
+    }
+    .lane__body {
+      position: relative;
+      min-inline-size: 0;
+    }
+    .track {
+      position: relative;
+    }
+    .track__svg {
+      inline-size: 100%;
+      block-size: 4rem;
+      overflow: visible;
+    }
+    .grid {
+      stroke: var(--grid);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+    .lead-in {
+      stroke: var(--line-strong);
+      stroke-width: 1;
+      stroke-dasharray: 3 4;
+      vector-effect: non-scaling-stroke;
+    }
+    .baseline {
+      stroke: var(--line);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+    .seg {
+      fill: none;
+      stroke: var(--ink);
+      stroke-width: 1.5;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      transition:
+        stroke var(--dur-micro) var(--ease-out),
+        stroke-width var(--dur-micro) var(--ease-out);
+    }
+    .seg[data-hover],
+    .seg[data-active] {
+      stroke: var(--accent);
+      stroke-width: 2.25;
+    }
+    .scope.is-armed .seg {
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+    }
+    .scope.is-armed.is-drawn .seg {
+      stroke-dashoffset: 0;
+      transition:
+        stroke-dashoffset 700ms var(--ease-out) calc(var(--i) * 120ms),
+        stroke var(--dur-micro) var(--ease-out);
+    }
+
+    .hit {
+      position: absolute;
+      inset-block: 0 auto;
+      block-size: 4rem;
+      min-inline-size: 1.5rem;
+      transform: translateX(min(0px, (100% - 1.5rem) / 2));
+      cursor: pointer;
+    }
+    .labels {
+      position: relative;
+      block-size: calc(var(--rows) * 1.45em);
+      font-size: var(--step-n1);
+    }
+    .seg-label {
+      position: absolute;
+      inset-block-start: calc(var(--row) * 1.45em);
+      white-space: nowrap;
+      text-decoration: none;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+    .seg-label[data-hover],
+    .seg-label[data-active] {
+      color: var(--accent-text);
+    }
+
+    .edu {
+      position: absolute;
+      inset-block-start: 0.35rem;
+      block-size: 1.3rem;
+      background: var(--grid);
+      border-inline-start: 2px solid var(--line-strong);
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+      display: flex;
+      align-items: center;
+      padding-inline: var(--space-2xs);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+    .lane--edu .lane__body {
+      block-size: 2rem;
+    }
+    .axis {
+      position: relative;
+      block-size: 1.6rem;
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .axis__lead {
+      position: absolute;
+      inset-inline-start: 0;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .axis__tick {
+      position: absolute;
+      transform: translateX(-50%);
+    }
+
+    @media (max-width: 63.99rem) {
+      .scope {
+        --label-col: 3rem;
+      }
+      .lane__label .label,
+      .labels,
+      .edu span {
+        display: none;
+      }
+      .axis__lead {
+        font-size: 0;
+      }
+    }
+
+    /* ---------------- list + panel ---------------- */
+    .journey__detail {
+      display: grid;
+      gap: var(--space-l);
+      margin-block-start: var(--space-l);
+    }
+    @media (min-width: 64rem) {
+      .journey__detail {
+        grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+        gap: var(--gutter);
+      }
+    }
+    .journey__list ol {
+      display: grid;
+      border-block-start: 1px solid var(--line);
+    }
+    .journey__list a {
+      display: grid;
+      grid-template-columns: 2.75rem 1fr auto;
+      gap: var(--space-2xs);
+      align-items: baseline;
+      padding: var(--space-2xs) var(--space-2xs);
+      min-block-size: 2.75rem;
+      border-block-end: 1px solid var(--line);
+      border-inline-start: 2px solid transparent;
+      text-decoration: none;
+    }
+    .journey__list a:hover {
+      background: var(--accent-wash);
+    }
+    .journey__list a[aria-current] {
+      border-inline-start-color: var(--accent);
+      background: var(--accent-wash);
+    }
+    .journey__list-year {
+      color: var(--ink-muted);
+      font-size: var(--step-n1);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .journey__panels {
+      display: grid;
+      gap: var(--space-xl);
+    }
+    .entry {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+      max-inline-size: var(--measure);
+    }
+    .entry[hidden] {
+      display: none;
+    }
+    .entry h3 {
+      font-size: var(--step-2);
+    }
+    .entry h3:focus {
+      outline: none;
+    }
+    .entry__local {
+      font-family: var(--font-text);
+      font-weight: 400;
+      font-size: var(--step-0);
+      letter-spacing: 0;
+      color: var(--ink-muted);
+    }
+    .entry__meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-s);
+      color: var(--ink-muted);
+    }
+    .entry__summary {
+      font-size: var(--step-1);
+      line-height: 1.4;
+    }
+    .entry__highlights {
+      display: grid;
+      gap: var(--space-3xs);
+      padding-inline-start: 1.1em;
+    }
+    .entry__highlights li::marker {
+      color: var(--accent);
+    }
+    .entry__cases {
+      display: grid;
+      gap: var(--space-3xs);
+    }
+    .entry__nav {
+      display: flex;
+      gap: var(--space-xs);
+      margin-block-start: var(--space-xs);
+    }
+    .entry__nav[hidden] {
+      display: none;
+    }
+    .entry__nav button {
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-s);
+      background: none;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .entry__nav button:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
+    .entry__nav button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+  }
+</style>

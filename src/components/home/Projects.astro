@@ -1,0 +1,193 @@
+---
+/**
+ * Projects: featured ones as full rows, the rest compact. Every project has an anchor (#p-id)
+ * so journey entries can point to it until case-study pages exist.
+ */
+import type { CollectionEntry } from 'astro:content';
+import TodoText from '../ui/TodoText.astro';
+
+interface Props {
+  projects: CollectionEntry<'projects'>[];
+  earlyWork: CollectionEntry<'earlyWork'>[];
+  copy: { heading: string; all: string };
+}
+const { projects, earlyWork, copy } = Astro.props;
+const featured = projects.filter((p) => p.data.featured);
+const others = projects.filter((p) => !p.data.featured);
+---
+
+<section class="projects section" id="projects" aria-labelledby="projects-title">
+  <div class="container">
+    <h2 id="projects-title">{copy.heading}</h2>
+
+    <ol role="list" class="featured">
+      {featured.map((p, i) => (
+        <li class="project" id={`p-${p.id}`}>
+          <p class="project__index mono" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </p>
+          <div class="project__main">
+            <h3>{p.data.title}</h3>
+            <p class="project__summary">
+              <TodoText text={p.data.summary} />
+            </p>
+            <p class="project__links">
+              {p.data.links.repo && <a href={p.data.links.repo}>Code on GitHub</a>}
+              {p.data.links.demos.map((d) => (
+                <a href={d.href}>{d.label}</a>
+              ))}
+            </p>
+          </div>
+          <dl class="project__facts">
+            <div>
+              <dt class="label">Context</dt>
+              <dd>
+                <TodoText text={p.data.context} />
+              </dd>
+            </div>
+            <div>
+              <dt class="label">Role</dt>
+              <dd>
+                <TodoText text={p.data.role} />
+              </dd>
+            </div>
+            <div>
+              <dt class="label">Team</dt>
+              <dd>
+                <TodoText text={p.data.team} missing="team size" />
+              </dd>
+            </div>
+            <div>
+              <dt class="label">When</dt>
+              <dd>
+                <TodoText text={p.data.period} missing="period" />
+              </dd>
+            </div>
+            <div class="project__stack">
+              <dt class="label">Stack</dt>
+              <dd>{p.data.stack.join(', ')}</dd>
+            </div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+
+    <h3 class="sub">More projects</h3>
+    <ul role="list" class="others">
+      {others.map((p) => (
+        <li class="other" id={`p-${p.id}`}>
+          <h4>{p.data.links.repo ? <a href={p.data.links.repo}>{p.data.title}</a> : p.data.title}</h4>
+          <p class="muted">
+            <TodoText text={p.data.context} />
+            {p.data.period && <>, {p.data.period}</>}
+          </p>
+          <p>
+            <TodoText text={p.data.summary} />
+          </p>
+        </li>
+      ))}
+    </ul>
+
+    <h3 class="sub">Early work</h3>
+    <ul role="list" class="early">
+      {earlyWork.map((w) => (
+        <li>
+          {w.data.link ? <a href={w.data.link}>{w.data.title}</a> : w.data.title}
+          {w.data.year ? ` (${w.data.year})` : ''}. {w.data.summary}{' '}
+          {!w.data.year && <TodoText text={null} missing="year" />}
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  @layer components {
+    .featured {
+      display: grid;
+      margin-block-start: var(--space-l);
+      border-block-start: 1px solid var(--line-strong);
+    }
+    .project {
+      display: grid;
+      gap: var(--space-s) var(--gutter);
+      padding-block: var(--space-l);
+      border-block-end: 1px solid var(--line);
+    }
+    @media (min-width: 64rem) {
+      .project {
+        grid-template-columns: 3rem minmax(0, 6fr) minmax(0, 4fr);
+      }
+    }
+    .project__index {
+      color: var(--accent-text);
+      font-size: var(--step-0);
+      padding-block-start: 0.4em;
+    }
+    .project__main {
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .project h3 {
+      font-size: var(--step-3);
+    }
+    .project__summary {
+      font-size: var(--step-1);
+      line-height: 1.4;
+      max-inline-size: 48ch;
+    }
+    .project__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-s);
+    }
+    .project__facts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-s);
+      align-content: start;
+    }
+    .project__facts div {
+      display: grid;
+      gap: 0.15em;
+    }
+    .project__facts dd {
+      margin: 0;
+    }
+    .project__stack {
+      grid-column: 1 / -1;
+    }
+    .project__stack dd {
+      color: var(--ink-muted);
+    }
+    .sub {
+      font-size: var(--step-1);
+      margin-block: var(--space-xl) var(--space-s);
+    }
+    .others {
+      display: grid;
+      gap: var(--space-l) var(--gutter);
+    }
+    @media (min-width: 40rem) {
+      .others {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .other {
+      display: grid;
+      gap: var(--space-3xs);
+      align-content: start;
+      padding-block-start: var(--space-s);
+      border-block-start: 1px solid var(--line);
+    }
+    .other h4 {
+      font-size: var(--step-1);
+    }
+    .early {
+      display: grid;
+      gap: var(--space-2xs);
+      max-inline-size: var(--measure);
+    }
+  }
+</style>

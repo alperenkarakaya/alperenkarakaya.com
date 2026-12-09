@@ -7,6 +7,13 @@ export async function getProfile() {
   return entry.data;
 }
 
+/** Home page UI copy. */
+export async function getHome() {
+  const entry = await getEntry('home', 'en');
+  if (!entry) throw new Error('home.yaml must contain an "en" entry');
+  return entry.data;
+}
+
 const byOrder = <T extends { data: { order: number } }>(a: T, b: T) => a.data.order - b.data.order;
 
 export const getExperience = async () => (await getCollection('experience')).sort(byOrder);
