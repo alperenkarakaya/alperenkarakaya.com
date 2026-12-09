@@ -25,6 +25,8 @@ const profile = defineCollection({
     location: z.string(),
     email: z.email(),
     /** Hero H1 and the line under it. */
+    /** Professional headline, as on LinkedIn. */
+    headline: z.string(),
     hero: z.object({ greeting: z.string(), line: z.string() }),
     signature: z.string(),
     /** Short home-page intro, 1–3 paragraphs. */
@@ -36,11 +38,11 @@ const profile = defineCollection({
     education: z.object({
       school: z.string(),
       degree: z.string(),
-      start: z.number().int(),
-      end: z.number().int(),
+      start: yearMonth,
+      end: yearMonth,
       status: z.string(),
     }),
-    socials: z.object({ linkedin: z.string().nullable(), github: z.string().nullable() }),
+    socials: z.object({ linkedin: z.url().nullable(), github: z.url().nullable() }),
     copyStatus,
   }),
 });
@@ -51,6 +53,8 @@ const experience = defineCollection({
   schema: z.object({
     /** Organisation or program as shown on the site (program names, not "Intern, Google"). */
     org: z.string(),
+    /** Local-language name of the organisation or program, if useful. */
+    orgLocal: z.string().optional(),
     /** Optional role title. Omitted where the program name says it all. */
     role: z.string().nullable(),
     /** work/independent -> "Experience"; program -> "Programs & Academies". */
@@ -112,6 +116,8 @@ const certificates = defineCollection({
     year: z.number().int().nullable(),
     url: z.url().nullable(),
     topics: z.array(z.string()).default([]),
+    /** Not shown on the public site while set (awaiting confirmation). */
+    pending: z.string().optional(),
     order: z.number(),
   }),
 });

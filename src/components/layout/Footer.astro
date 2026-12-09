@@ -3,12 +3,16 @@
  * Footer styled as an engineering drawing title block (concept detail borrowed from "The Schematic").
  */
 import { site } from '../../config/site';
+import { getProfile } from '../../lib/content';
 import CopyEmail from '../ui/CopyEmail.astro';
 
 const now = new Date();
 const rev = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`;
 const sheet = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
-const socials = Object.entries(site.socials).filter((entry): entry is [string, string] => Boolean(entry[1]));
+const profile = await getProfile();
+const socials = Object.entries(profile.socials).filter((entry): entry is [string, string] =>
+  Boolean(entry[1]),
+);
 ---
 
 <footer class="site-footer">
@@ -71,7 +75,10 @@ const socials = Object.entries(site.socials).filter((entry): entry is [string, s
     }
     @media (min-width: 64rem) {
       .title-block {
-        grid-template-columns: 1.3fr 1.7fr repeat(3, minmax(0, 1fr));
+        /* name + contact are wider; any further cells share the rest on one row */
+        grid-template-columns: 1.3fr 1.7fr;
+        grid-auto-columns: minmax(0, 1fr);
+        grid-auto-flow: column;
       }
     }
     .cell {

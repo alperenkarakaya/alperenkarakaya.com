@@ -1,11 +1,11 @@
-# Certificates. TODO(alperen): replace with the LinkedIn certificates list (that message did not arrive).
-# Years and credential URLs unknown so far (Q15).
+# Certificates (LinkedIn list, confirmed 2026-12-09). Commencis CloudCamp lives under Programs only.
+# Entries with `pending` stay off the public site until confirmed.
 - id: google-ai-academy
   name: AI & Technology Academy
   issuer: Google
   year: null
   url: null
-  topics: [AI, project management]
+  topics: [AI]
   order: 1
 - id: microsoft-ai-innovators
   name: AI Innovators
@@ -14,12 +14,12 @@
   url: null
   topics: [AI, Azure, agents]
   order: 2
-- id: commencis-aws-cloudcamp
-  name: AWS CloudCamp
-  issuer: Commencis
+- id: google-project-management
+  name: Project Management Professional Certificate
+  issuer: Google, via Coursera
   year: null
   url: null
-  topics: [AWS, cloud]
+  topics: [project management]
   order: 3
 - id: akbank-genai-bootcamp
   name: Generative AI Bootcamp
@@ -28,17 +28,26 @@
   url: null
   topics: [RAG, LLM integration]
   order: 4
+- id: web-programming-design
+  name: Web Programming & Design
+  issuer: 'TODO(alperen): issuer'
+  year: null
+  url: null
+  topics: [web]
+  order: 5
 - id: global-ai-hub-first-step
   name: First Step to AI
   issuer: Global AI Hub
   year: null
   url: null
   topics: [AI fundamentals]
-  order: 5
+  pending: 'TODO(alperen): confirm before this is shown.'
+  order: 6
 - id: isbank-banking-simulation
   name: New Generation Banking Simulation
   issuer: İş Bankası
   year: null
   url: null
   topics: [banking]
-  order: 6
+  pending: 'TODO(alperen): confirm before this is shown.'
+  order: 7

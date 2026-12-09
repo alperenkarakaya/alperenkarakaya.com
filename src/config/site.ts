@@ -7,11 +7,6 @@ export const site = {
   url: 'https://alperenkarakaya.com',
   email: 'mail@alperenkarakaya.com',
   locale: 'en',
-  /** TODO(alperen): LinkedIn and GitHub URLs (CONTENT_QUESTIONS Q10). Links render only when set. */
-  socials: {
-    linkedin: null as string | null,
-    github: null as string | null,
-  },
   flags: {
     notes: false,
     uses: false,

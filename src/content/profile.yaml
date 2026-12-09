@@ -4,6 +4,7 @@ en:
   name: Alperen Karakaya
   location: Istanbul, Türkiye
   email: mail@alperenkarakaya.com
+  headline: AI & Cloud Engineer Candidate
   hero:
     greeting: Hi, I'm Alperen.
     line: I build AI agents that turn messy input into decisions.
@@ -18,7 +19,7 @@ en:
         - It taught me to read noisy signals, and to get work done with people I'd never met in person.
     - heading: Then, enterprise data
       body:
-        - In 2024 I joined BSH (Bosch-Siemens Home Appliances) as a long-term data intern. I worked on data transmission, distribution and integration, built and tested APIs end to end, and kept systems healthy with DataDog and CloudWatch.
+        - In 2024 I joined BSH Home Appliances Group as a cloud and data engineering long-term intern. I worked on data transmission, distribution and integration, built and tested APIs end to end, and kept systems healthy with DataDog and CloudWatch.
         - I also ran live sessions in English so other teams could build their own projects on our systems, and I wrote the documentation they used.
     - heading: Then, agents
       body:
@@ -34,14 +35,14 @@ en:
     - I automate the boring parts. When a task repeats, I write a Python script and share it with the team.
     - I lead when it helps. I led my team in two of my three Academy projects.
     - I watch what happens after launch, with monitoring, alerts and data accuracy.
-  lookingFor: 'TODO(alperen): what you are looking for now: role type and location (CONTENT_QUESTIONS Q17).'
+  lookingFor: "I'm looking for AI and cloud engineering roles. I'm based in Istanbul. TODO(alperen): open to remote work or relocation? (Q17)"
   education:
     school: Istanbul University-Cerrahpaşa
     degree: Electrical & Electronics Engineering
-    start: 2021
-    end: 2026
+    start: 2021-09
+    end: 2026-07
     status: Graduated
   socials:
-    linkedin: null # TODO(alperen): LinkedIn URL (Q10; the message with it did not arrive)
+    linkedin: https://www.linkedin.com/in/alperenkarakaya123
     github: null # TODO(alperen): GitHub URL (Q10)
   copyStatus: draft

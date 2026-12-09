@@ -50,6 +50,8 @@ const dates = (start: string | null, end: string | null, note?: string) => {
     <section aria-labelledby="h-profile">
       <h2 id="h-profile">Profile</h2>
       <dl class="facts">
+        <dt>Headline</dt>
+        <dd>{profile.headline}</dd>
         <dt>Hero</dt>
         <dd>
           <strong>{profile.hero.greeting}</strong> {profile.hero.line}
@@ -58,8 +60,8 @@ const dates = (start: string | null, end: string | null, note?: string) => {
         <dd>{profile.signature}</dd>
         <dt>Education</dt>
         <dd>
-          {profile.education.degree}, {profile.education.school}, {profile.education.start}–
-          {profile.education.end} ({profile.education.status})
+          {profile.education.degree}, {profile.education.school},{' '}
+          {dates(profile.education.start, profile.education.end)} ({profile.education.status})
         </dd>
         <dt>Location</dt>
         <dd>{profile.location}</dd>
@@ -114,6 +116,7 @@ const dates = (start: string | null, end: string | null, note?: string) => {
             <li class="entry">
               <h3>
                 {e.data.org}
+                {e.data.orgLocal && <span class="muted"> ({e.data.orgLocal})</span>}
                 {e.data.role && <span class="muted">, {e.data.role}</span>}
               </h3>
               <p class="meta">
@@ -219,11 +222,18 @@ const dates = (start: string | null, end: string | null, note?: string) => {
 
     <section aria-labelledby="h-certs">
       <h2 id="h-certs">Certificates</h2>
+      <p class="muted">Entries marked "confirm before this is shown" stay off the public site.</p>
       <ul role="list" class="certs">
         {certificates.map((c) => (
           <li>
-            <strong>{c.data.issuer}</strong> {c.data.name}{' '}
+            {c.data.name}, <TodoText text={c.data.issuer} />{' '}
             <TodoText text={c.data.year ? String(c.data.year) : null} missing="year (Q15)" />
+            {c.data.pending && (
+              <>
+                {' '}
+                <TodoText text={c.data.pending} />
+              </>
+            )}
           </li>
         ))}
       </ul>
