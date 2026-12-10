@@ -1,0 +1,528 @@
+---
+/**
+ * CV: an HTML resume generated from the same content collections as the rest of the site.
+ * Print stylesheet -> clean A4 PDF (scripts/cv-pdf.mjs writes the downloadable copy).
+ * Never contains the phone number: contact is email + links only (checked by scripts/privacy-check.mjs).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TodoText from '../components/ui/TodoText.astro';
+import { site } from '../config/site';
+import {
+  formatYearMonth,
+  getHome,
+  getPrograms,
+  getProfile,
+  getProjects,
+  getPublicCertificates,
+  getSkills,
+  getWork,
+  type Experience,
+} from '../lib/content';
+
+const [profile, home, work, programs, projects, skills, certificates] = await Promise.all([
+  getProfile(),
+  getHome(),
+  getWork(),
+  getPrograms(),
+  getProjects(),
+  getSkills(),
+  getPublicCertificates(),
+]);
+const copy = home.cv;
+const PDF = '/alperen-karakaya-cv.pdf';
+
+/** Newest first on a CV. Undated entries go last. */
+const newestFirst = (a: Experience, b: Experience) =>
+  (b.data.start ?? '0000').localeCompare(a.data.start ?? '0000') || a.data.order - b.data.order;
+
+function when(e: Experience): string | null {
+  const { start, end, dateLabel } = e.data;
+  if (start) {
+    const s = formatYearMonth(start);
+    const f = formatYearMonth(end);
+    return f && f !== s ? `${s} – ${f}` : s;
+  }
+  return dateLabel ?? null;
+}
+const host = new URL(site.url).host;
+const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const edu = profile.education;
+---
+
+<BaseLayout title={copy.title} description={`${profile.name}, ${profile.headline}. ${profile.location}.`}>
+  <div class="cv container">
+    <p class="cv__actions" data-no-print>
+      <a href={PDF} download>
+        {copy.download}
+      </a>
+      <button type="button" class="cv__print" data-print hidden>
+        {copy.print}
+      </button>
+    </p>
+
+    <header class="cv__head">
+      <h1>{profile.name}</h1>
+      <p class="cv__headline">{profile.headline}</p>
+      <ul role="list" class="cv__contact">
+        <li>{profile.location}</li>
+        <li>
+          <a href={`mailto:${profile.email}`}>{profile.email}</a>
+        </li>
+        <li>
+          <a href={site.url}>{host}</a>
+        </li>
+        {profile.socials.linkedin && (
+          <li>
+            <a href={profile.socials.linkedin}>{strip(profile.socials.linkedin)}</a>
+          </li>
+        )}
+        {profile.socials.github && (
+          <li>
+            <a href={profile.socials.github}>{strip(profile.socials.github)}</a>
+          </li>
+        )}
+      </ul>
+      <div class="cv__summary">
+        {profile.intro.map((p) => (
+          <p>{p}</p>
+        ))}
+      </div>
+    </header>
+
+    <section class="cv__section" aria-labelledby="cv-exp">
+      <h2 id="cv-exp" class="cv__label">
+        {copy.experience}
+      </h2>
+      <div class="cv__entries">
+        {[...work].sort(newestFirst).map((e) => (
+          <article class="entry">
+            <header class="entry__head">
+              <h3>
+                {e.data.role ? (
+                  <>
+                    {e.data.role}, <span class="entry__org">{e.data.org}</span>
+                  </>
+                ) : (
+                  e.data.org
+                )}
+              </h3>
+              <p class="entry__when mono">{when(e) ?? <TodoText text={e.data.pending} />}</p>
+            </header>
+            <p class="entry__meta">{[e.data.mode, e.data.location].filter(Boolean).join(' · ')}</p>
+            {e.data.highlights.length > 0 ? (
+              <ul class="entry__list">
+                {e.data.highlights.map((h) => (
+                  <li>
+                    <TodoText text={h} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>
+                <TodoText text={e.data.summary} />
+              </p>
+            )}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-prog">
+      <h2 id="cv-prog" class="cv__label">
+        {copy.programs}
+      </h2>
+      <div class="cv__entries cv__entries--compact">
+        {[...programs].sort(newestFirst).map((e) => (
+          <article class="entry">
+            <header class="entry__head">
+              <h3>{e.data.org}</h3>
+              <p class="entry__when mono">{when(e) ?? <TodoText text={e.data.pending} />}</p>
+            </header>
+            <p>
+              <TodoText text={e.data.highlights[0] ?? e.data.summary} />
+            </p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-proj">
+      <h2 id="cv-proj" class="cv__label">
+        {copy.projects}
+      </h2>
+      <div class="cv__entries">
+        {projects.map((p) => (
+          <article class="entry">
+            <header class="entry__head">
+              <h3>
+                <a href={`/projects/${p.id}`}>{p.data.title}</a>
+                {p.data.subtitle && <span class="entry__org">, {p.data.subtitle}</span>}
+              </h3>
+              {p.data.period && <p class="entry__when mono">{p.data.period}</p>}
+            </header>
+            <p class="entry__meta">
+              <TodoText text={p.data.context} /> · <TodoText text={p.data.role} />
+              {p.data.team && (
+                <>
+                  {' '}
+                  · <TodoText text={p.data.team} />
+                </>
+              )}
+            </p>
+            <p>
+              <TodoText text={p.data.summary} />
+            </p>
+            <p class="entry__stack mono">{p.data.stack.join(' · ')}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-skills">
+      <h2 id="cv-skills" class="cv__label">
+        {copy.skills}
+      </h2>
+      <dl class="cv__skills">
+        {skills.map((g) => (
+          <div>
+            <dt>{g.data.label}</dt>
+            <dd>{g.data.items.map((i) => i.name).join(', ')}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+
+    <section class="cv__section" aria-labelledby="cv-edu">
+      <h2 id="cv-edu" class="cv__label">
+        {copy.education}
+      </h2>
+      <div class="cv__entries">
+        <article class="entry">
+          <header class="entry__head">
+            <h3>
+              {edu.degree}, <span class="entry__org">{edu.school}</span>
+            </h3>
+            <p class="entry__when mono">
+              {[edu.start, edu.end].map((d) => formatYearMonth(d) ?? '–').join(' – ')}
+            </p>
+          </header>
+          <p class="entry__meta">{edu.status}</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="cv__pair">
+      <section class="cv__section" aria-labelledby="cv-cert">
+        <h2 id="cv-cert" class="cv__label">
+          {copy.certificates}
+        </h2>
+        <ul role="list" class="cv__plain">
+          {certificates.map((c) => (
+            <li>
+              {c.data.name},{' '}
+              <span class="muted">
+                <TodoText text={c.data.issuer} />
+              </span>
+              {c.data.year && ` (${c.data.year})`}
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section class="cv__section" aria-labelledby="cv-lang">
+        <h2 id="cv-lang" class="cv__label">
+          {copy.languages}
+        </h2>
+        <ul role="list" class="cv__plain">
+          {profile.languages.map((l) => (
+            <li>
+              {l.name} <span class="muted">({l.level})</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>('[data-print]');
+  if (btn) {
+    btn.hidden = false;
+    btn.addEventListener('click', () => window.print());
+  }
+</script>
+
+<style>
+  @layer components {
+    .cv {
+      --cv-label: 11rem;
+      display: grid;
+      gap: var(--space-l);
+      padding-block: var(--space-m) var(--space-2xl);
+      max-inline-size: 60rem;
+    }
+    .cv__actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-s);
+      justify-content: end;
+    }
+    .cv__print {
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-s);
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    .cv__print:hover {
+      border-color: var(--accent);
+    }
+    .cv__head {
+      display: grid;
+      gap: var(--space-2xs);
+      padding-block-end: var(--space-m);
+      border-block-end: 1px solid var(--line-strong);
+    }
+    .cv__head h1 {
+      font-size: var(--step-5);
+      line-height: 1;
+    }
+    .cv__headline {
+      font-size: var(--step-1);
+      color: var(--accent-text);
+    }
+    .cv__contact {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 var(--space-s);
+      font-size: var(--step-n1);
+    }
+    .cv__contact li + li::before {
+      content: '·';
+      margin-inline-end: var(--space-s);
+      color: var(--ink-muted);
+    }
+    .cv__summary {
+      display: grid;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-xs);
+      max-inline-size: var(--measure);
+    }
+    .cv__section {
+      display: grid;
+      gap: var(--space-xs) var(--gutter);
+    }
+    @media (min-width: 48rem) {
+      .cv__section {
+        grid-template-columns: var(--cv-label) minmax(0, 1fr);
+      }
+    }
+    .cv__label {
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--accent-text);
+      padding-block-start: 0.3em;
+    }
+    .cv__entries {
+      display: grid;
+      gap: var(--space-m);
+    }
+    .cv__entries--compact {
+      gap: var(--space-s);
+    }
+    .entry {
+      display: grid;
+      gap: var(--space-3xs);
+      break-inside: avoid;
+    }
+    .entry__head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0 var(--space-s);
+    }
+    .entry h3 {
+      font-family: var(--font-text);
+      font-size: var(--step-0);
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.35;
+    }
+    .entry h3 a {
+      color: inherit;
+    }
+    .entry__org {
+      font-weight: 400;
+    }
+    .entry__when,
+    .entry__meta {
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+    }
+    .entry__list {
+      display: grid;
+      gap: var(--space-3xs);
+      padding-inline-start: 1.1em;
+      margin-block-start: var(--space-3xs);
+    }
+    .entry__list li::marker {
+      color: var(--accent-text);
+    }
+    .entry__stack {
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+    }
+    .cv__skills {
+      display: grid;
+      gap: var(--space-2xs);
+    }
+    .cv__skills div {
+      display: grid;
+      gap: 0 var(--space-s);
+    }
+    @media (min-width: 40rem) {
+      .cv__skills div {
+        grid-template-columns: 13rem minmax(0, 1fr);
+      }
+    }
+    .cv__skills dt {
+      font-weight: 700;
+    }
+    .cv__plain {
+      display: grid;
+      gap: var(--space-3xs);
+    }
+    .cv__pair {
+      display: grid;
+      gap: var(--space-l);
+    }
+
+    /* ---------------------------------------------------------------- print */
+    /* Block flow (grid doesn't fragment cleanly across pages); section labels sit in the left column. */
+    @media print {
+      @page {
+        size: A4;
+        margin: 13mm 14mm 14mm;
+      }
+      :global(:root),
+      :global(:root[data-theme]) {
+        color-scheme: light;
+        --bg: white;
+        --surface: white;
+      }
+      :global(html) {
+        font-size: 9pt;
+      }
+      :global(body) {
+        line-height: 1.4;
+      }
+      :global(.site-header),
+      :global(.site-footer),
+      :global(.skip-link),
+      [data-no-print] {
+        display: none !important;
+      }
+      .cv {
+        --cv-label: 8rem;
+        display: block;
+        max-inline-size: none;
+        padding: 0;
+      }
+      .cv > * + * {
+        margin-block-start: 1rem;
+      }
+      .cv__head {
+        display: block;
+        padding-block-end: 0.7rem;
+      }
+      .cv__head h1 {
+        font-size: 2.3rem;
+      }
+      .cv__headline {
+        font-size: 1.1rem;
+        margin-block: 0.15rem 0.3rem;
+      }
+      .cv__summary {
+        display: block;
+        max-inline-size: none;
+        margin-block-start: 0.5rem;
+      }
+      .cv__summary p + p {
+        margin-block-start: 0.25rem;
+      }
+      .cv__section {
+        display: block;
+        position: relative;
+        padding-inline-start: calc(var(--cv-label) + 1rem);
+      }
+      /* A float (not absolute) so the label comes first in the PDF's text order, for ATS parsers. */
+      .cv__label {
+        float: inline-start;
+        inline-size: var(--cv-label);
+        margin-inline-start: calc(-1 * (var(--cv-label) + 1rem));
+        padding: 0;
+        line-height: 1.6;
+      }
+      .cv__entries {
+        display: block;
+      }
+      .entry + .entry {
+        margin-block-start: 0.6rem;
+      }
+      .cv__entries--compact .entry + .entry {
+        margin-block-start: 0.35rem;
+      }
+      .entry {
+        display: block;
+      }
+      .entry__list {
+        display: block;
+        margin-block-start: 0.15rem;
+      }
+      .entry__list li + li {
+        margin-block-start: 0.1rem;
+      }
+      .entry__meta,
+      .entry__stack {
+        margin-block-start: 0.05rem;
+      }
+      .cv__skills {
+        display: block;
+      }
+      .cv__skills div {
+        display: grid;
+        grid-template-columns: 9.5rem minmax(0, 1fr);
+        break-inside: avoid;
+      }
+      .cv__skills div + div {
+        margin-block-start: 0.2rem;
+      }
+      .cv__pair {
+        display: block;
+        break-inside: avoid;
+      }
+      .cv__pair > * + * {
+        margin-block-start: 0.6rem;
+      }
+      .cv__plain {
+        display: block;
+      }
+      .cv a {
+        color: inherit;
+        text-decoration: none;
+      }
+      :global(mark.todo),
+      :global(.todo) {
+        background: none;
+        border: 1px dashed currentColor;
+      }
+    }
+  }
+</style>
