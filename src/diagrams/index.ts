@@ -57,6 +57,23 @@ export interface DiagramGroup {
   label: string;
 }
 
+/**
+ * Narrow-screen variant: the same nodes flowing top to bottom in full-width boxes. Consecutive items
+ * in a section are joined by an arrow; `via` labels that arrow (for links that aren't simply "next").
+ */
+export interface VerticalItem {
+  node: string;
+  /** Text beside the incoming arrow, one string per line. Lines that look like code names (snake_case) are set in mono. */
+  via?: string[];
+  dashed?: boolean;
+}
+export interface VerticalSection {
+  label?: string;
+  /** Draw an arrow from the previous section's last node into this section's first. */
+  continues?: boolean;
+  items: VerticalItem[];
+}
+
 export interface Diagram {
   id: string;
   title: string;
@@ -67,6 +84,7 @@ export interface Diagram {
   edges: DiagramEdge[];
   texts?: DiagramText[];
   groups?: DiagramGroup[];
+  vertical: VerticalSection[];
   steps: string[];
 }
 
@@ -159,6 +177,31 @@ const kobi: Diagram = {
     { x: 20, y: 182, text: '2. Supply analysis', kind: 'lane' },
     { x: 20, y: 328, text: '3. Human in the loop', kind: 'lane' },
   ],
+  vertical: [
+    {
+      label: '1. Update stock',
+      items: [{ node: 'in' }, { node: 'gemini' }, { node: 'api' }, { node: 'ledger' }],
+    },
+    {
+      label: '2. Supply analysis',
+      items: [
+        { node: 'ask' },
+        {
+          node: 'analyst',
+          via: [
+            'CrewAI crew, in sequence. The agents',
+            'read the ledger with:',
+            'get_all_stock_status',
+            'get_consumption_rate',
+            'get_movement_history',
+          ],
+        },
+        { node: 'planner' },
+        { node: 'drafter' },
+      ],
+    },
+    { label: '3. Human in the loop', continues: true, items: [{ node: 'review' }, { node: 'gmail' }] },
+  ],
   steps: [
     'A manager updates stock with a Telegram message, an invoice photo or the dashboard chat.',
     'Gemini 2.5 Flash reads the text or image and extracts the product, the quantity and whether stock came in or went out.',
@@ -250,6 +293,21 @@ const creditScore: Diagram = {
     { x: 20, y: 186, text: '2. Scoring', kind: 'lane' },
     { x: 20, y: 326, text: '3. Customer documents', kind: 'lane' },
   ],
+  vertical: [
+    {
+      label: '1. Model development',
+      items: [{ node: 'data' }, { node: 'features' }, { node: 'models' }, { node: 'checks' }],
+    },
+    {
+      label: '2. Scoring',
+      continues: true,
+      items: [{ node: 'prod' }, { node: 'api' }, { node: 'score' }, { node: 'audit' }],
+    },
+    {
+      label: '3. Customer documents',
+      items: [{ node: 'docs' }, { node: 'rag' }, { node: 'dash', via: ['shown with the capacity score'] }],
+    },
+  ],
   steps: [
     'We generated project-specific transaction data to build and test the system, instead of relying only on an existing dataset.',
     'Feature engineering turns each person’s transactions into nine behavioural features, such as income regularity, the expense-to-income ratio and the balance trend.',
@@ -305,6 +363,19 @@ const aiText: Diagram = {
     { from: 'ngram', to: 'gen' },
     { from: 'gpt', to: 'gen' },
     { from: 'gen', to: 'ui', route: 'v' },
+  ],
+  vertical: [
+    { items: [{ node: 'corpus' }] },
+    { label: 'Engine 1: N-gram', continues: true, items: [{ node: 'counts' }, { node: 'ngram' }] },
+    {
+      label: 'Engine 2: Transformer',
+      items: [{ node: 'bpe', via: ['from the same corpus'] }, { node: 'gpt' }],
+    },
+    {
+      label: 'Shared by both engines',
+      continues: true,
+      items: [{ node: 'gen', via: ['from either engine'] }, { node: 'ui' }],
+    },
   ],
   steps: [
     'One training corpus feeds two engines.',
@@ -381,6 +452,17 @@ const pd: Diagram = {
     { x: 638, y: 164, text: 'context', kind: 'note' },
     { x: 20, y: 300, text: 'Runs on Hugging Face Spaces, with a Gradio interface.', kind: 'note' },
   ],
+  vertical: [
+    {
+      items: [
+        { node: 'file' },
+        { node: 'stats' },
+        { node: 'gemini' },
+        { node: 'memory', via: ['store; past results go back', 'to Gemini as context'], dashed: true },
+      ],
+    },
+    { label: 'Output', items: [{ node: 'report', via: ['from Gemini'] }, { node: 'chat' }] },
+  ],
   steps: [
     'You upload a partial discharge spectrum as a .npy or .csv file.',
     'The app computes statistics: mean, standard deviation, peak, range and median, and counts sudden jumps.',
@@ -449,6 +531,13 @@ const campaign: Diagram = {
       y: 304,
       text: 'Missing data lowers confidence. It never becomes a made-up number.',
       kind: 'note',
+    },
+  ],
+  vertical: [
+    { label: 'Scoring', items: [{ node: 'roster' }, { node: 'yt' }, { node: 'scores' }, { node: 'gemini' }] },
+    {
+      label: 'Campaign',
+      items: [{ node: 'brief' }, { node: 'campaign', via: ['with the adjusted scores'] }, { node: 'recs' }],
     },
   ],
   steps: [

@@ -9,6 +9,8 @@ import CopyEmail from '../ui/CopyEmail.astro';
 const now = new Date();
 const rev = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}`;
 const sheet = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
+/** Path segments: the sheet name may wrap after a "/" (or at a hyphen), never inside a word. */
+const sheetParts = sheet.split('/');
 const profile = await getProfile();
 const socials = Object.entries(profile.socials).filter((entry): entry is [string, string] =>
   Boolean(entry[1]),
@@ -36,9 +38,20 @@ const socials = Object.entries(profile.socials).filter((entry): entry is [string
         <dt class="label">Rev</dt>
         <dd class="mono tabular">{rev}</dd>
       </div>
-      <div class="cell">
+      <div class="cell cell--sheet">
         <dt class="label">Sheet</dt>
-        <dd class="mono">{sheet}</dd>
+        <dd class="mono sheet">
+          {sheetParts.map((part, i) =>
+            i === 0 ? (
+              part
+            ) : (
+              <>
+                /<wbr />
+                {part}
+              </>
+            ),
+          )}
+        </dd>
       </div>
       {socials.length > 0 && (
         <div class="cell">
@@ -100,6 +113,14 @@ const socials = Object.entries(profile.socials).filter((entry): entry is [string
     .cell dd {
       margin: 0;
       overflow-wrap: break-word;
+    }
+    .cell dd.sheet {
+      overflow-wrap: normal;
+    }
+    @media (max-width: 30rem) {
+      .cell--sheet {
+        grid-column: 1 / -1;
+      }
     }
     .name {
       font-family: var(--font-display);

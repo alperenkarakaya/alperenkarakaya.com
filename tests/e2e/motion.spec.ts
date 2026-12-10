@@ -117,18 +117,34 @@ test.describe('case-study diagram', () => {
   test('draws in when scrolled into view', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.goto('/projects/kobi-assistant');
-    const canvas = page.locator('.diagram__canvas');
+    const canvas = page.locator('.diagram__wide .diagram__canvas');
     await expect(canvas).toHaveClass(/is-armed/);
     await expect(canvas).not.toHaveClass(/is-drawn/);
     await canvas.scrollIntoViewIfNeeded();
     await expect(canvas).toHaveClass(/is-drawn/);
   });
 
+  test('narrow screens get the vertical layout, with readable type', async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 600 });
+    await page.goto('/projects/kobi-assistant');
+    await expect(page.locator('.diagram__wide')).toBeHidden();
+    const canvas = page.locator('.diagram__narrow .diagram__canvas');
+    await expect(canvas).toHaveClass(/is-armed/);
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas).toHaveClass(/is-drawn/);
+    // Rendered size of a box label: at least 12px on a 375px screen.
+    const size = await page
+      .locator('.diagram__narrow .dg-node__label')
+      .first()
+      .evaluate((el) => (el as SVGGraphicsElement).getBoundingClientRect().height);
+    expect(size).toBeGreaterThanOrEqual(12);
+  });
+
   test('is static under reduced motion', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.setViewportSize({ width: 1280, height: 500 });
     await page.goto('/projects/kobi-assistant');
-    await expect(page.locator('.diagram__canvas')).not.toHaveClass(/is-armed/);
-    await expect(page.locator('.dg-node__label').first()).toBeVisible();
+    await expect(page.locator('.diagram__wide .diagram__canvas')).not.toHaveClass(/is-armed/);
+    await expect(page.locator('.diagram__wide .dg-node__label').first()).toBeVisible();
   });
 });
