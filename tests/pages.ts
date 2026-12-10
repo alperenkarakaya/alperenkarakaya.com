@@ -7,6 +7,7 @@ export const PAGES = [
   { name: 'case-thesis', path: '/projects/ai-text-generator' },
   { name: 'case-pd', path: '/projects/partial-discharge-detector' },
   { name: 'case-mcp', path: '/projects/marketing-campaign-planner' },
+  { name: 'about', path: '/about' },
   { name: 'styleguide', path: '/styleguide' },
   { name: 'content', path: '/dev/content' },
 ] as const;

@@ -23,4 +23,28 @@ en:
   contact:
     heading: Get in touch
     body: The fastest way to reach me is email.
+  about:
+    title: About
+    lead: The longer version. How I got here, and how I like to work.
+    story: The story
+    howIWork: How I work
+    languages: Languages
+    education: Education
+    next: What I'm looking for
+  cv:
+    title: CV
+    download: Download PDF
+    print: Print
+    experience: Experience
+    programs: Programs & academies
+    projects: Selected projects
+    skills: Skills
+    education: Education
+    certificates: Certificates
+    languages: Languages
+  notFound:
+    title: Signal lost
+    readout: NO CARRIER · 404
+    body: There's nothing on this channel. The page may have moved, or the link has a typo.
+    links: Try one of these
   copyStatus: draft

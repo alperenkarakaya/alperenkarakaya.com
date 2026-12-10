@@ -1,0 +1,216 @@
+---
+/** About: the full story, how I work, languages and education. Copy is DRAFT and lives in content. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CopyEmail from '../components/ui/CopyEmail.astro';
+import TodoText from '../components/ui/TodoText.astro';
+import { getHome, getProfile } from '../lib/content';
+
+const [profile, home] = await Promise.all([getProfile(), getHome()]);
+const copy = home.about;
+const edu = profile.education;
+const eduYears = [edu.start, edu.end].map((d) => d?.slice(0, 4) ?? '–').join(' – ');
+---
+
+<BaseLayout title={copy.title} description={`${profile.name}, ${profile.headline}. ${copy.lead}`}>
+  <div class="about container">
+    <header class="about__head">
+      <h1>{copy.title}</h1>
+      <p class="lead">{copy.lead}</p>
+    </header>
+
+    <section class="about__story" aria-labelledby="story-title">
+      <h2 id="story-title" class="visually-hidden">
+        {copy.story}
+      </h2>
+      <ol role="list" class="chapters">
+        {profile.about.map((ch, i) => (
+          <li class="chapter">
+            <p class="chapter__index mono" aria-hidden="true">
+              {String(i + 1).padStart(2, '0')}
+            </p>
+            <h3 class="chapter__title">{ch.heading}</h3>
+            <div class="chapter__body">
+              {ch.body.map((p) => (
+                <p>
+                  <TodoText text={p} />
+                </p>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <div class="about__facts">
+      <section aria-labelledby="how-title" class="how">
+        <h2 id="how-title">{copy.howIWork}</h2>
+        <ul role="list">
+          {profile.howIWork.map((line) => (
+            <li>
+              <TodoText text={line} />
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <aside class="side" aria-label="Languages and education">
+        <section aria-labelledby="lang-title">
+          <h2 id="lang-title" class="label">
+            {copy.languages}
+          </h2>
+          <dl class="pairs">
+            {profile.languages.map((l) => (
+              <div>
+                <dt>{l.name}</dt>
+                <dd class="muted">{l.level}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+        <section aria-labelledby="edu-title">
+          <h2 id="edu-title" class="label">
+            {copy.education}
+          </h2>
+          <p>{edu.degree}</p>
+          <p class="muted">{edu.school}</p>
+          <p class="muted mono">
+            {eduYears} · {edu.status}
+          </p>
+        </section>
+      </aside>
+    </div>
+
+    <section class="about__next" aria-labelledby="next-title">
+      <h2 id="next-title">{copy.next}</h2>
+      <p class="lead">
+        <TodoText text={profile.lookingFor} />
+      </p>
+      <CopyEmail class="about__email" />
+      <p class="about__links">
+        <a href="/projects">See the work</a>
+        <a href="/cv">Read the CV</a>
+      </p>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .about {
+      display: grid;
+      gap: var(--space-xl-2xl);
+      padding-block: var(--space-l) var(--space-2xl);
+    }
+    .about__head {
+      display: grid;
+      gap: var(--space-s);
+    }
+    .about__head h1 {
+      font-size: var(--step-5);
+    }
+    .about__head .lead {
+      max-inline-size: 38rem;
+    }
+    .chapters {
+      border-block-start: 1px solid var(--line-strong);
+    }
+    .chapter {
+      display: grid;
+      gap: var(--space-xs) var(--gutter);
+      padding-block: var(--space-m);
+      border-block-end: 1px solid var(--line);
+    }
+    @media (min-width: 64rem) {
+      .chapter {
+        grid-template-columns: 3rem minmax(0, 4fr) minmax(0, 7fr);
+      }
+    }
+    .chapter__index {
+      color: var(--accent-text);
+      padding-block-start: 0.35em;
+    }
+    .chapter__title {
+      font-size: var(--step-2);
+      line-height: 1.15;
+    }
+    .chapter__body {
+      display: grid;
+      gap: var(--space-s);
+      max-inline-size: var(--measure);
+    }
+    .about__facts {
+      display: grid;
+      gap: var(--space-l) var(--gutter);
+    }
+    @media (min-width: 64rem) {
+      .about__facts {
+        grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
+      }
+    }
+    .how h2 {
+      font-size: var(--step-3);
+      margin-block-end: var(--space-s);
+    }
+    .how ul {
+      display: grid;
+      border-block-start: 1px solid var(--line);
+    }
+    .how li {
+      padding-block: var(--space-xs);
+      padding-inline-start: 1.25em;
+      border-block-end: 1px solid var(--line);
+      position: relative;
+      max-inline-size: var(--measure);
+    }
+    .how li::before {
+      content: '→';
+      position: absolute;
+      inset-inline-start: 0;
+      color: var(--accent-text);
+      font-family: var(--font-mono);
+    }
+    .side {
+      display: grid;
+      gap: var(--space-m);
+      align-content: start;
+      align-self: start;
+      padding: var(--space-s);
+      border: 1px solid var(--line-strong);
+    }
+    .side section {
+      display: grid;
+      gap: var(--space-3xs);
+    }
+    .side .label {
+      margin-block-end: var(--space-2xs);
+    }
+    .pairs div {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-s);
+      padding-block: var(--space-3xs);
+      border-block-end: 1px solid var(--line);
+    }
+    .about__next {
+      display: grid;
+      gap: var(--space-s);
+      justify-items: start;
+    }
+    .about__next h2 {
+      font-size: var(--step-3);
+    }
+    .about__next .lead {
+      max-inline-size: 40rem;
+    }
+    .about :global(.about__email a) {
+      font-size: var(--step-2);
+      font-family: var(--font-display);
+      overflow-wrap: anywhere;
+    }
+    .about__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-s);
+    }
+  }
+</style>

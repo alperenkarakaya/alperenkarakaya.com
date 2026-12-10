@@ -88,7 +88,7 @@ const experience = defineCollection({
 });
 
 /* ------------------------------------------------------------------- home */
-/** Home page UI copy (headings, short intros, calls to action). */
+/** UI copy for the home, About, CV and 404 pages (headings, short intros, calls to action). */
 const home = defineCollection({
   loader: file('src/content/home.yaml'),
   schema: z.object({
@@ -109,6 +109,28 @@ const home = defineCollection({
     skills: z.object({ heading: z.string(), intro: z.string() }),
     certificates: z.object({ heading: z.string() }),
     contact: z.object({ heading: z.string(), body: z.string() }),
+    about: z.object({
+      title: z.string(),
+      lead: z.string(),
+      story: z.string(),
+      howIWork: z.string(),
+      languages: z.string(),
+      education: z.string(),
+      next: z.string(),
+    }),
+    cv: z.object({
+      title: z.string(),
+      download: z.string(),
+      print: z.string(),
+      experience: z.string(),
+      programs: z.string(),
+      projects: z.string(),
+      skills: z.string(),
+      education: z.string(),
+      certificates: z.string(),
+      languages: z.string(),
+    }),
+    notFound: z.object({ title: z.string(), readout: z.string(), body: z.string(), links: z.string() }),
     copyStatus,
   }),
 });
