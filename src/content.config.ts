@@ -28,14 +28,14 @@ const profile = defineCollection({
     /** Professional headline, as on LinkedIn. */
     headline: z.string(),
     hero: z.object({ greeting: z.string(), line: z.string() }),
-    /** Shown on the About page only, never in the hero. */
-    signature: z.string(),
     /** Short home-page intro, 1–3 paragraphs. */
     intro: z.array(z.string()).min(1),
     /** Long-form About story, in order. */
     about: z.array(z.object({ heading: z.string(), body: z.array(z.string()).min(1) })),
     howIWork: z.array(z.string()),
     lookingFor: z.string(),
+    /** Spoken languages, shown on About and /cv. */
+    languages: z.array(z.object({ name: z.string(), level: z.string() })).min(1),
     education: z.object({
       school: z.string(),
       degree: z.string(),
@@ -118,6 +118,8 @@ const projects = defineCollection({
   loader: glob({ pattern: '**/*.mdx', base: './src/content/projects' }),
   schema: z.object({
     title: z.string(),
+    /** Secondary name, e.g. the project's own name in the repo. */
+    subtitle: z.string().optional(),
     summary: z.string().max(200),
     /** Where it was built: event, program or "Personal project". */
     context: z.string(),

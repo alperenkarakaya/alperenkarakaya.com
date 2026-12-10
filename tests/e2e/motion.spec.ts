@@ -3,11 +3,11 @@ import { test, expect } from '@playwright/test';
 test.describe('cross-probe', () => {
   test('keyboard focus on a skill highlights where it was used', async ({ page }) => {
     await page.goto('/');
-    const aws = page.locator('#skills li[data-probe]', { hasText: 'AWS' });
+    const aws = page.locator('#skills li[data-probe]', { hasText: /^AWS\s*Used in/ });
     const links = aws.locator('a');
 
     // Reach the row the keyboard way: focus the link before it, then Tab into the row.
-    const prev = page.locator('#skills li[data-probe]', { hasText: 'React / Next.js' }).locator('a').last();
+    const prev = page.locator('#skills li[data-probe]', { hasText: 'Tailwind CSS' }).locator('a').last();
     await prev.focus();
     await page.keyboard.press('Tab');
     await expect(links.first()).toBeFocused();
@@ -24,13 +24,15 @@ test.describe('cross-probe', () => {
     await page.keyboard.press('Tab');
     await expect(links.nth(1)).toBeFocused();
     await expect(page.locator('.seg[data-id="bsh"]')).toHaveAttribute('data-probed', '');
-    await page.keyboard.press('Tab');
-    await expect(page.locator('#skills li[data-probe]', { hasText: 'Azure' })).toHaveAttribute(
+    const count = await links.count();
+    for (let i = 2; i <= count; i++) await page.keyboard.press('Tab');
+    await expect(page.locator('#skills li[data-probe]', { hasText: 'AWS Lambda' })).toHaveAttribute(
       'data-probe-source',
       '',
     );
-    await expect(page.locator('.seg[data-id="microsoft"]')).toHaveAttribute('data-probed', '');
-    await expect(page.locator('.seg[data-id="bsh"]')).not.toHaveAttribute('data-probed', '');
+    await expect(aws).not.toHaveAttribute('data-probe-source', '');
+    await expect(page.locator('.seg[data-id="bsh"]')).toHaveAttribute('data-probed', '');
+    await expect(page.locator('.seg[data-id="commencis-cloudcamp"]')).not.toHaveAttribute('data-probed', '');
 
     // Leaving the skills clears everything.
     await page.locator('#contact a').first().focus();

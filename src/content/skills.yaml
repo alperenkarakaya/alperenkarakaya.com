@@ -1,23 +1,32 @@
 # Skills, grouped. Every item must point to where it was used (experience and/or project ids).
-# No proof, no skill. Repo facts override the CV.
+# No proof, no skill. Sources: answers > ALPEREN-DNA.md > cv.md > LinkedIn > old CV, checked
+# against the public repos.
 - id: ai
-  label: AI & agents
+  label: AI & ML
   order: 1
   items:
-    - name: CrewAI multi-agent systems
-      projects: [kobi-assistant]
     - name: Gemini (text and vision)
       projects: [kobi-assistant, partial-discharge-detector, marketing-campaign-planner]
-    - name: Transformers & language modelling
-      projects: [ai-text-generator]
-    - name: MCP
+    - name: CrewAI multi-agent systems
+      projects: [kobi-assistant]
+    - name: Agentic AI & MCP
       experience: [bsh]
+    - name: scikit-learn, XGBoost & LightGBM
+      projects: [gks-credit-scoring]
+    - name: SHAP explainability & calibration
+      projects: [gks-credit-scoring]
+    - name: RAG
+      projects: [gks-credit-scoring]
+    - name: Language modelling (N-gram & Transformer)
+      projects: [ai-text-generator]
+    - name: Azure AI Foundry Local
+      experience: [microsoft-ai-intern]
 - id: backend
   label: Backend & web
   order: 2
   items:
     - name: FastAPI
-      projects: [kobi-assistant, marketing-campaign-planner]
+      projects: [kobi-assistant]
     - name: Django & DRF
       projects: [gks-credit-scoring]
     - name: Flask
@@ -25,24 +34,27 @@
     - name: Gradio
       projects: [partial-discharge-detector]
     - name: React / Next.js
-      projects: [kobi-assistant, gks-credit-scoring, marketing-campaign-planner]
+      projects: [kobi-assistant, gks-credit-scoring]
+    - name: Tailwind CSS
+      projects: [kobi-assistant, gks-credit-scoring]
 - id: cloud
   label: Cloud & operations
   order: 3
   items:
     - name: AWS
       experience: [bsh, commencis-cloudcamp]
+      projects: [marketing-campaign-planner]
+    - name: AWS Lambda & API Gateway
+      experience: [bsh]
+    - name: CloudWatch & DataDog
+      experience: [bsh]
     - name: Azure
-      experience: [microsoft]
+      experience: [microsoft-ai-intern, microsoft]
     - name: Docker
       experience: [commencis-cloudcamp]
       projects: [kobi-assistant, marketing-campaign-planner]
-    - name: DataDog
-      experience: [bsh]
-    - name: CloudWatch
-      experience: [bsh]
-    - name: GitHub
-      experience: [bsh]
+    - name: Hugging Face Spaces
+      projects: [partial-discharge-detector]
 - id: data
   label: Data & APIs
   order: 4
@@ -51,10 +63,14 @@
       experience: [bsh]
     - name: PostgreSQL
       experience: [bsh]
-      projects: [marketing-campaign-planner]
+      projects: [kobi-assistant, gks-credit-scoring, marketing-campaign-planner]
     - name: Redis
-      projects: [marketing-campaign-planner]
+      projects: [gks-credit-scoring, marketing-campaign-planner]
     - name: REST, GraphQL & SOAP
+      experience: [bsh]
+    - name: XML & XSL
+      experience: [bsh]
+    - name: Postman
       experience: [bsh]
     - name: YouTube Data API
       projects: [marketing-campaign-planner]
@@ -65,32 +81,34 @@
   order: 5
   items:
     - name: Python
-      experience: [bsh]
+      experience: [bsh, microsoft-ai-intern]
       projects:
         [
+          gks-credit-scoring,
           kobi-assistant,
           ai-text-generator,
           partial-discharge-detector,
-          energy-consumption-forecast,
-          gks-credit-scoring,
           marketing-campaign-planner,
         ]
     - name: TypeScript
+      experience: [microsoft-ai-intern]
       projects: [kobi-assistant, gks-credit-scoring, marketing-campaign-planner]
-    - name: Java
-      experience: [bsh]
 - id: people
-  label: Working with people
+  label: Leading & working with people
   order: 6
   items:
-    - name: Technical documentation in English
-      experience: [bsh]
-    - name: Live training sessions in English
-      experience: [bsh]
     - name: Team leadership
       experience: [web3]
-      projects: [kobi-assistant]
-    - name: Product ownership
+      projects: [gks-credit-scoring, kobi-assistant]
+    - name: Product vision & technical roadmap
       projects: [gks-credit-scoring]
+    - name: Sprint planning
+      projects: [gks-credit-scoring]
+    - name: Gantt charts & project charters
+      experience: [sca]
+    - name: Technical documentation in English
+      experience: [bsh]
+    - name: Explaining APIs to international teams
+      experience: [bsh]
     - name: Remote team coordination
-      experience: [web3]
+      experience: [web3, sca]

@@ -30,6 +30,7 @@ const others = projects.filter((p) => !p.data.featured);
           </p>
           <div class="project__main">
             <h3>{p.data.title}</h3>
+            {p.data.subtitle && <p class="project__subtitle">{p.data.subtitle}</p>}
             <p class="project__summary">
               <TodoText text={p.data.summary} />
             </p>
@@ -172,6 +173,10 @@ const others = projects.filter((p) => !p.data.featured);
     }
     .project h3 {
       font-size: var(--step-3);
+    }
+    .project__subtitle {
+      margin-block-start: calc(-1 * var(--space-2xs));
+      color: var(--ink-muted);
     }
     .project__summary {
       font-size: var(--step-1);

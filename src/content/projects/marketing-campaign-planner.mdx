@@ -1,13 +1,13 @@
 ---
 title: Marketing Campaign Planner
-summary: Creator trust scoring and campaign recommendations for YouTube influencer marketing. Deterministic scores come first, and Gemini only adjusts them within set bounds.
-context: Microsoft AI Innovators final project
+summary: Creator trust scoring and ROI-based audience segmentation for YouTube marketing, instead of follower counts. Gemini only adjusts measured scores within set bounds.
+context: Microsoft AI Innovators project
 role: 'TODO(alperen): solo or team, and your role'
 team: null
 period: Aug 2026
-stack: [Gemini 2.5 Flash, YouTube Data API v3, FastAPI, React, Vite, TypeScript, PostgreSQL, Redis, Docker]
+stack: [YouTube Data API, Gemini, Python, TypeScript, PostgreSQL, Redis, Docker, AWS]
 featured: false
-order: 6
+order: 5
 diagram: null
 links:
   repo: https://github.com/alperenkarakaya/microsoft-campaign-planner
@@ -22,9 +22,9 @@ Influencer marketing agencies often pick creators by follower count. A creator w
 
 In the repo it's called Influencer ROI Hunter v2. Starting from a curated roster of creators, it measures signals from the YouTube Data API, such as views, engagement, upload cadence, sponsorships and reply rate. It then scores audience trust, labels sponsorship maturity and sorts creators into tiers.
 
-Every score starts from measured signals. Gemini can adjust a score only within fixed bounds, and it has to record why. Missing data lowers confidence; it never becomes a made-up number. A campaign layer on top recommends which creators fit a specific brand, campaign and budget.
+Instead of follower counts, it works out which audience segments are most profitable for a brand, from video insights, content types and estimated return on investment, so a marketing budget goes where it pays off.
 
-<Todo>TODO(alperen): is there a separate Azure / RAG version of this project?</Todo>
+Every score starts from measured signals. Gemini can adjust a score only within fixed bounds, and it has to record why. Missing data lowers confidence; it never becomes a made-up number. A campaign layer on top recommends which creators fit a specific brand, campaign and budget.
 
 ## What I learned
 

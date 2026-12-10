@@ -1,23 +1,29 @@
 ---
 title: KOBI Assistant
 summary: Stock management for an agricultural cooperative. Managers update stock over Telegram, and a three-agent CrewAI crew drafts supplier emails for them to approve.
-context: Google AI & Technology Academy
-role: Team lead and ML owner
-team: Team of 5
+context: 'TODO(alperen): program or context this was built in'
+role: Team lead
+team: 'TODO(alperen): team size'
 period: May 2026
 stack: [
+    Python,
+    FastAPI,
+    SQLAlchemy,
+    PostgreSQL,
+    JWT,
     Gemini 2.5 Flash,
     CrewAI,
-    FastAPI,
-    Next.js,
-    TypeScript,
+    Gmail API,
     Telegram Bot API,
     WhatsApp via Twilio, # source: backend/requirements.txt and backend/routers/webhook.py (not the README)
-    SQLAlchemy,
+    Next.js,
+    TypeScript,
+    Tailwind CSS,
     Docker,
+    Docker Compose,
   ]
 featured: true
-order: 1
+order: 2
 diagram: kobi
 links:
   repo: https://github.com/alperenkarakaya/kobi-pocket-assistant
@@ -30,19 +36,19 @@ We built KOBI Assistant for Tire Tarım Kooperatifi, an agricultural cooperative
 
 ## My role
 
-I led a team of five and owned the ML side.
+I was the team lead. I led the design and delivery of the system and directed its multi-agent architecture.
 
 ## How it works
 
 A manager sends a Telegram message or a photo of an invoice, or types into the dashboard's assistant. Gemini 2.5 Flash reads the text or image and pulls out the product, the quantity and whether stock came in or went out. The FastAPI backend matches the product and appends a stock movement to an append-only ledger, so every change has an audit trail.
 
-When the manager asks for a supply analysis, a three-agent CrewAI crew runs in sequence:
+When the manager asks for a supply analysis, a three-agent CrewAI crew runs in sequence. The agents query the database through their own tools: `get_all_stock_status`, `get_consumption_rate` and `get_movement_history`.
 
 - **Stock Analyst** checks every product and its seven-day consumption trend, and scores each one's urgency.
 - **Supply Planner** calculates a recommended order quantity and explains why.
 - **Email Drafter** writes a supplier email for each product.
 
-The manager reviews each draft, edits it if needed and approves it. Only then does it go out through the Gmail API.
+Nothing is sent automatically. There's a human-in-the-loop step: the manager reviews each draft, edits it if needed and approves it. Only then does it go out through the Gmail API.
 
 ## What I learned
 

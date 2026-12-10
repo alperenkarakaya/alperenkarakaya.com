@@ -1,14 +1,31 @@
 ---
-title: GKS Alternative Credit Scoring
+title: Credit Score Capacity Analysis
+subtitle: GKS (Gerçek Kapasite Skoru)
 summary: A behavioural capacity score from transaction data for students, interns and freelancers. It complements a bank's classic score and never overrides it.
-context: YZTA Bootcamp 2026, Group 74
-role: Product Owner
-team: Team of 4
+context: Google AI & Technology Academy (YZTA Bootcamp 2026)
+role: Team lead & ML lead
+team: Team of 5
 period: Jul – Aug 2026
-stack: [Django 5.2, Django REST Framework, React, Vite, TypeScript, Tailwind CSS, Python]
-featured: false
-order: 5
-diagram: null
+stack:
+  [
+    Python,
+    scikit-learn,
+    XGBoost,
+    LightGBM,
+    SHAP,
+    RAG,
+    Django,
+    Django REST Framework,
+    React,
+    Vite,
+    TypeScript,
+    Tailwind CSS,
+    Supabase PostgreSQL,
+    Upstash Redis,
+  ]
+featured: true
+order: 1
+diagram: credit-score
 links:
   repo: https://github.com/alperenkarakaya/yzta-bootcamp-grup74
 copyStatus: draft
@@ -26,9 +43,18 @@ The key design rule: **the alternative score never overrides or changes the bank
 
 ## My role
 
-I was the Product Owner on a team of four.
+I led a team of five as team lead and ML lead. I set the vision, the product strategy and the technical roadmap, led the architecture and the technology choices, and planned the sprints.
 
-<Todo>TODO(alperen): what you owned and learned as Product Owner.</Todo>
+On the model side I ran development and optimization: feature engineering, comparing models on their metrics, SHAP-based explainability, calibration and circularity analysis, and picking the production model. We also generated project-specific data to build and test the system, instead of relying only on an existing dataset.
+
+## Supporting documents
+
+Customers can provide their own documents. The system retrieves and analyzes them (RAG) to produce supporting metrics and visuals for the capacity analysis.
+
+<Todo>
+  TODO(alperen): update the repo README. It still lists you as Product Owner in a team of four, and it doesn't
+  mention the RAG part.
+</Todo>
 
 ## Links
 
