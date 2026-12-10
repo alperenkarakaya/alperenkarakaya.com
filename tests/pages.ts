@@ -9,6 +9,7 @@ export const PAGES = [
   { name: 'case-mcp', path: '/projects/marketing-campaign-planner' },
   { name: 'about', path: '/about' },
   { name: 'cv', path: '/cv' },
+  { name: '404', path: '/404' },
   { name: 'styleguide', path: '/styleguide' },
   { name: 'content', path: '/dev/content' },
 ] as const;

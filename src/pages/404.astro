@@ -1,0 +1,140 @@
+---
+/**
+ * 404, "Signal lost": a flatlined trace that glitches now and then, a mono readout, and links to
+ * the main routes. Reduced motion: a static flatline. Served by Cloudflare Pages for unknown paths.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { site } from '../config/site';
+import { getHome } from '../lib/content';
+
+const copy = (await getHome()).notFound;
+const W = 1000;
+const MID = 60;
+/** A short burst of noise, drawn only during the glitch. Deterministic, so builds are stable. */
+const G0 = 590;
+const G1 = 725;
+const glitch = Array.from({ length: 28 }, (_, i) => {
+  const x = G0 + i * 5;
+  const y = MID + Math.round(Math.sin(i * 2.3) * Math.cos(i * 0.7) * 34);
+  return `${i === 0 ? 'M' : 'L'}${x} ${i === 0 || i === 27 ? MID : y}`;
+}).join('');
+const links = [{ href: '/', label: 'Home' }, ...site.nav];
+---
+
+<BaseLayout title={copy.title} description={copy.body} noindex>
+  <div class="lost container">
+    <p class="lost__readout mono" aria-hidden="true">
+      {copy.readout}
+    </p>
+    <div class="lost__scope" aria-hidden="true">
+      <svg viewBox={`0 0 ${W} 120`} preserveAspectRatio="none" class="lost__svg">
+        <path d={`M0 ${MID}H${G0}M${G1} ${MID}H${W}`} />
+        <path d={`M${G0} ${MID}H${G1}`} class="lost__flat" />
+        <path d={glitch} class="lost__glitch" />
+      </svg>
+    </div>
+    <h1>{copy.title}</h1>
+    <p class="lead">{copy.body}</p>
+    <nav aria-labelledby="lost-links">
+      <h2 id="lost-links" class="label">
+        {copy.links}
+      </h2>
+      <ul role="list" class="lost__links">
+        {links.map((l) => (
+          <li>
+            <a href={l.href}>{l.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .lost {
+      display: grid;
+      gap: var(--space-s);
+      justify-items: start;
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+    .lost__readout {
+      color: var(--danger);
+      font-size: var(--step-n1);
+      letter-spacing: 0.08em;
+    }
+    .lost__scope {
+      justify-self: stretch;
+      block-size: clamp(6rem, 18vw, 10rem);
+      margin-block: var(--space-xs) var(--space-s);
+      background-color: var(--surface-sunken);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 2.5rem 2.5rem;
+      border: 1px solid var(--line);
+    }
+    .lost__svg {
+      inline-size: 100%;
+      block-size: 100%;
+      display: block;
+    }
+    .lost__svg path {
+      fill: none;
+      stroke: var(--accent);
+      stroke-width: 1.5;
+      vector-effect: non-scaling-stroke;
+      stroke-linejoin: round;
+    }
+    .lost__glitch {
+      opacity: 0;
+    }
+    /* Every ~5s the line breaks into noise for a moment. Reduced motion: never. */
+    @media (prefers-reduced-motion: no-preference) {
+      .lost__glitch {
+        animation: lost-glitch 5.2s steps(1, end) infinite 1.2s;
+      }
+      .lost__flat {
+        animation: lost-flat 5.2s steps(1, end) infinite 1.2s;
+      }
+    }
+    @keyframes lost-glitch {
+      0%,
+      93% {
+        opacity: 0;
+      }
+      94%,
+      97% {
+        opacity: 1;
+      }
+    }
+    /* The flat piece under the noise hides while the noise shows. */
+    @keyframes lost-flat {
+      0%,
+      93% {
+        opacity: 1;
+      }
+      94%,
+      97% {
+        opacity: 0;
+      }
+    }
+    .lost h1 {
+      font-size: var(--step-5);
+    }
+    .lost .lead {
+      max-inline-size: 36rem;
+    }
+    .lost nav {
+      display: grid;
+      gap: var(--space-2xs);
+      margin-block-start: var(--space-s);
+    }
+    .lost__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-m);
+      font-size: var(--step-1);
+    }
+  }
+</style>
