@@ -4,6 +4,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import CopyEmail from '../components/ui/CopyEmail.astro';
 import TodoText from '../components/ui/TodoText.astro';
 import { getHome, getProfile } from '../lib/content';
+import { personLd, profilePage } from '../lib/seo';
 
 const [profile, home] = await Promise.all([getProfile(), getHome()]);
 const copy = home.about;
@@ -11,7 +12,12 @@ const edu = profile.education;
 const eduYears = [edu.start, edu.end].map((d) => d?.slice(0, 4) ?? '–').join(' – ');
 ---
 
-<BaseLayout title={copy.title} description={`${profile.name}, ${profile.headline}. ${copy.lead}`}>
+<BaseLayout
+  title={copy.title}
+  description={`${profile.name}, ${profile.headline}. ${copy.lead}`}
+  type="profile"
+  jsonLd={[profilePage('/about', copy.title, await personLd())]}
+>
   <div class="about container">
     <header class="about__head">
       <h1>{copy.title}</h1>

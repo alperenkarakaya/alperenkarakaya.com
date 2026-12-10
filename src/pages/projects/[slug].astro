@@ -6,7 +6,10 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import Diagram from '../../components/case/Diagram.astro';
 import Todo from '../../components/ui/Todo.astro';
 import TodoText from '../../components/ui/TodoText.astro';
-import { getProjects } from '../../lib/content';
+import { getProfile, getProjects } from '../../lib/content';
+import { breadcrumbs, caseStudy, ogSlug } from '../../lib/seo';
+import { site } from '../../config/site';
+import { existsSync } from 'node:fs';
 
 export const getStaticPaths = (async () => {
   const projects = await getProjects();
@@ -18,6 +21,9 @@ export const getStaticPaths = (async () => {
 
 const { entry, index, prev, next } = Astro.props;
 const { Content } = await render(entry);
+const profile = await getProfile();
+const slug = ogSlug(`/projects/${entry.id}`);
+const image = `${site.url}/og/${existsSync(`public/og/${slug}.png`) ? slug : 'home'}.png`;
 const p = entry.data;
 const facts = [
   { label: 'Context', value: p.context },
@@ -27,7 +33,19 @@ const facts = [
 ].filter((f): f is { label: string; value: string } => f.value !== null);
 ---
 
-<BaseLayout title={p.title} description={p.summary}>
+<BaseLayout
+  title={p.title}
+  description={p.summary}
+  type="article"
+  jsonLd={[
+    caseStudy(entry, profile, image),
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Work', path: '/projects' },
+      { name: p.title, path: `/projects/${entry.id}` },
+    ]),
+  ]}
+>
   <article class="case">
     <header class="case__head container">
       <p class="label">

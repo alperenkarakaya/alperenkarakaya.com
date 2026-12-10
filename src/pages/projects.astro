@@ -3,6 +3,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import TodoText from '../components/ui/TodoText.astro';
 import { getEarlyWork, getProjects } from '../lib/content';
+import { breadcrumbs, workIndex } from '../lib/seo';
 
 const [projects, earlyWork] = await Promise.all([getProjects(), getEarlyWork()]);
 ---
@@ -10,6 +11,13 @@ const [projects, earlyWork] = await Promise.all([getProjects(), getEarlyWork()])
 <BaseLayout
   title="Work"
   description="Case studies: what I built, my role, the architecture and what I learned."
+  jsonLd={[
+    workIndex(projects, 'Work'),
+    breadcrumbs([
+      { name: 'Home', path: '/' },
+      { name: 'Work', path: '/projects' },
+    ]),
+  ]}
 >
   <div class="work container">
     <header class="work__head">

@@ -18,6 +18,7 @@ import {
   getWork,
   type Experience,
 } from '../lib/content';
+import { personLd, profilePage } from '../lib/seo';
 
 const [profile, home, work, programs, projects, skills, certificates] = await Promise.all([
   getProfile(),
@@ -49,7 +50,12 @@ const strip = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/
 const edu = profile.education;
 ---
 
-<BaseLayout title={copy.title} description={`${profile.name}, ${profile.headline}. ${profile.location}.`}>
+<BaseLayout
+  title={copy.title}
+  description={`${profile.name}, ${profile.headline}, ${profile.location}. Experience, programs, projects and skills, with a PDF to download.`}
+  type="profile"
+  jsonLd={[profilePage('/cv', `${copy.title}, ${profile.name}`, await personLd())]}
+>
   <div class="cv container">
     <p class="cv__actions" data-no-print>
       <a href={PDF} download>

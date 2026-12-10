@@ -17,6 +17,7 @@ import {
   getPublicCertificates,
   getSkills,
 } from '../lib/content';
+import { personLd, website } from '../lib/seo';
 
 await assertReferences();
 const [profile, home, experience, projects, earlyWork, skills, certificates] = await Promise.all([
@@ -30,7 +31,11 @@ const [profile, home, experience, projects, earlyWork, skills, certificates] = a
 ]);
 ---
 
-<BaseLayout description={`${profile.name}: ${profile.hero.line} ${profile.location}.`}>
+<BaseLayout
+  description={`${profile.name}: ${profile.hero.line} ${profile.location}.`}
+  type="profile"
+  jsonLd={[website(profile), await personLd()]}
+>
   <Hero
     greeting={profile.hero.greeting}
     line={profile.hero.line}
