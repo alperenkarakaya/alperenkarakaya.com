@@ -82,11 +82,9 @@ const edu = profile.education;
           </li>
         )}
       </ul>
-      <div class="cv__summary">
-        {profile.intro.map((p) => (
-          <p>{p}</p>
-        ))}
-      </div>
+      <p class="cv__summary">
+        <TodoText text={profile.cvSummary} />
+      </p>
     </header>
 
     <section class="cv__section" aria-labelledby="cv-exp">

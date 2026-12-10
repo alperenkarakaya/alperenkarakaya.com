@@ -65,7 +65,9 @@
   copyStatus: draft
 
 - id: microsoft-ai-intern
-  org: Microsoft AI Internship
+  # Work at the company itself, so the org is "Microsoft" (Alperen, 2026-12-10). The program
+  # (Microsoft AI Innovators) keeps its program name.
+  org: Microsoft
   short: Microsoft
   role: Artificial Intelligence Intern
   kind: work

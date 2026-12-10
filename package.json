@@ -20,6 +20,7 @@
     "verify": "npm run check && npm run lint && npm run format:check && npm run contrast && npm run build && npm run privacy",
     "privacy": "node scripts/privacy-check.mjs",
     "cv:pdf": "node scripts/cv-pdf.mjs",
+    "launch:check": "node scripts/launch-check.mjs",
     "astro": "astro",
     "content:todo": "node scripts/content-todo.mjs"
   },
@@ -43,6 +44,7 @@
     "eslint": "^10.16.0",
     "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.15.0",
+    "pdfjs-dist": "^6.5.438",
     "prettier": "^3.10.2",
     "prettier-plugin-astro": "^1.1.2",
     "typescript": "^6.0.3",

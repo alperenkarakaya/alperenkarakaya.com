@@ -34,6 +34,8 @@ const profile = defineCollection({
     about: z.array(z.object({ heading: z.string(), body: z.array(z.string()).min(1) })),
     howIWork: z.array(z.string()),
     lookingFor: z.string(),
+    /** CV-specific summary (2–3 sentences), not the home intro. */
+    cvSummary: z.string(),
     /** Spoken languages, shown on About and /cv. */
     languages: z.array(z.object({ name: z.string(), level: z.string() })).min(1),
     education: z.object({

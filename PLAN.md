@@ -231,6 +231,18 @@ Each phase ends with: `npm run build && npm run lint && npm run check`, Playwrig
 | 7 | SEO/OG/perf/a11y | OG images, JSON-LD, sitemap, robots, RSS, axe on every route, Lighthouse CI, 320px → 1920px sweep | Definition of done in brief §6 met and reported with numbers |
 | 8 | Deploy docs | README (run/build/deploy/add project/note/cert), DEPLOY.md: Cloudflare/Vercel setup, Wix → new host DNS cutover **with an MX/email-safe checklist**, rollback plan, Search Console steps | You can deploy following only the docs |
 
+### Launch checklist (Phase 8)
+
+`npm run launch:check` enforces the items marked **[auto]**; it fails on any of them.
+
+1. Close every `TODO(alperen)` and approve all draft copy (`npm run content:todo` is empty) **[auto]**.
+2. Regenerate the CV PDF after the last content change: `npm run build && npm run cv:pdf`, then commit `public/alperen-karakaya-cv.pdf`. The check fails if the PDF contains the text "TODO" (5 today) or is older than the content **[auto]**.
+3. Remove `/styleguide` and `/dev/content` **[auto]**.
+4. Production build: `SITE_ENV=production npm run build` (no `noindex`) **[auto]**, privacy scan clean on the machine with the private sources **[auto]**.
+5. Regenerate the OG images after the last copy change (`npm run og`) and spot-check them in a link preview.
+6. Cloudflare: production branch, custom domain, then the DNS cutover from DEPLOY.md with the MX/email-safe checklist.
+7. Search Console: verify the domain, submit `/sitemap.xml`.
+
 ---
 
 ## 8. Risks and how I'll handle them

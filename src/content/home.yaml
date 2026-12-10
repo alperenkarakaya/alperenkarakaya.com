@@ -44,7 +44,7 @@ en:
     languages: Languages
   notFound:
     title: Signal lost
-    readout: NO CARRIER · 404
+    readout: NO CARRIER / 404
     body: There's nothing on this channel. The page may have moved, or the link has a typo.
     links: Try one of these
   palette:
