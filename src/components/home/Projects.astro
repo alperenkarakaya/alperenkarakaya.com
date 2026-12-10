@@ -2,8 +2,8 @@
 /**
  * Null facts are hidden (null = not applicable, e.g. team: null means solo); only an explicit
  * TODO(alperen) string renders as a TODO marker.
- * Projects: featured ones as full rows, the rest compact. Every project has an anchor (#p-id)
- * so journey entries can point to it until case-study pages exist.
+ * Projects: featured ones as full rows, the rest compact. Titles open the case study
+ * (/projects/id); the #p-id anchors stay for the skills cross-probe.
  */
 import type { CollectionEntry } from 'astro:content';
 import TodoText from '../ui/TodoText.astro';
@@ -29,12 +29,15 @@ const others = projects.filter((p) => !p.data.featured);
             {String(i + 1).padStart(2, '0')}
           </p>
           <div class="project__main">
-            <h3>{p.data.title}</h3>
+            <h3>
+              <a href={`/projects/${p.id}`}>{p.data.title}</a>
+            </h3>
             {p.data.subtitle && <p class="project__subtitle">{p.data.subtitle}</p>}
             <p class="project__summary">
               <TodoText text={p.data.summary} />
             </p>
             <p class="project__links">
+              <a href={`/projects/${p.id}`}>Read the case study</a>
               {p.data.links.repo && <a href={p.data.links.repo}>Code on GitHub</a>}
               {p.data.links.demos.map((d) => (
                 <a href={d.href}>{d.label}</a>
@@ -83,7 +86,9 @@ const others = projects.filter((p) => !p.data.featured);
     <ul role="list" class="others">
       {others.map((p) => (
         <li class="other" id={`p-${p.id}`}>
-          <h4>{p.data.links.repo ? <a href={p.data.links.repo}>{p.data.title}</a> : p.data.title}</h4>
+          <h4>
+            <a href={`/projects/${p.id}`}>{p.data.title}</a>
+          </h4>
           <p class="muted">
             <TodoText text={p.data.context} />
             {p.data.period && <>, {p.data.period}</>}
@@ -104,6 +109,9 @@ const others = projects.filter((p) => !p.data.featured);
         </li>
       ))}
     </ul>
+    <p class="all">
+      <a href="/projects">{copy.all}</a>
+    </p>
   </div>
 </section>
 
@@ -173,6 +181,16 @@ const others = projects.filter((p) => !p.data.featured);
     }
     .project h3 {
       font-size: var(--step-3);
+    }
+    .project h3 a {
+      color: inherit;
+      text-decoration-color: var(--line-strong);
+    }
+    .project h3 a:hover {
+      text-decoration-color: var(--accent);
+    }
+    .all {
+      margin-block-start: var(--space-m);
     }
     .project__subtitle {
       margin-block-start: calc(-1 * var(--space-2xs));

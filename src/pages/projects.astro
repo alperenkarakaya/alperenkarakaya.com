@@ -1,0 +1,119 @@
+---
+/** Work: every project with a case study, in the home page's order. Copy is DRAFT. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import TodoText from '../components/ui/TodoText.astro';
+import { getEarlyWork, getProjects } from '../lib/content';
+
+const [projects, earlyWork] = await Promise.all([getProjects(), getEarlyWork()]);
+---
+
+<BaseLayout
+  title="Work"
+  description="Case studies: what I built, my role, the architecture and what I learned."
+>
+  <div class="work container">
+    <header class="work__head">
+      <h1>Work</h1>
+      <p class="lead">What I built, my role in it, how it's put together and what I learned.</p>
+    </header>
+
+    <ol role="list" class="work__list">
+      {projects.map((p, i) => (
+        <li class="work__item">
+          <p class="mono work__index" aria-hidden="true">
+            {String(i + 1).padStart(2, '0')}
+          </p>
+          <div class="work__main">
+            <h2>
+              <a href={`/projects/${p.id}`}>{p.data.title}</a>
+            </h2>
+            {p.data.subtitle && <p class="muted">{p.data.subtitle}</p>}
+            <p>
+              <TodoText text={p.data.summary} />
+            </p>
+          </div>
+          <p class="work__meta">
+            <span>
+              <TodoText text={p.data.context} />
+            </span>
+            <span class="muted">
+              <TodoText text={p.data.role} />
+              {p.data.period && <>, {p.data.period}</>}
+            </span>
+          </p>
+        </li>
+      ))}
+    </ol>
+
+    <section class="work__early" aria-labelledby="early-title">
+      <h2 id="early-title">Early work</h2>
+      <ul role="list">
+        {earlyWork.map((w) => (
+          <li>
+            {w.data.link ? <a href={w.data.link}>{w.data.title}</a> : w.data.title}
+            {w.data.year ? ` (${w.data.year})` : ''}. {w.data.summary}
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .work {
+      display: grid;
+      gap: var(--space-xl);
+      padding-block: var(--space-l) var(--space-2xl);
+    }
+    .work__head {
+      display: grid;
+      gap: var(--space-s);
+    }
+    .work__head h1 {
+      font-size: var(--step-5);
+    }
+    .work__list {
+      border-block-start: 1px solid var(--line-strong);
+    }
+    .work__item {
+      display: grid;
+      gap: var(--space-xs) var(--gutter);
+      padding-block: var(--space-m);
+      border-block-end: 1px solid var(--line);
+    }
+    @media (min-width: 64rem) {
+      .work__item {
+        grid-template-columns: 3rem minmax(0, 6fr) minmax(0, 4fr);
+      }
+    }
+    .work__index {
+      color: var(--ink-muted);
+      padding-block-start: 0.4em;
+    }
+    .work__item:is(:hover, :focus-within) .work__index {
+      color: var(--accent-text);
+    }
+    .work__main {
+      display: grid;
+      gap: var(--space-2xs);
+      max-inline-size: 60ch;
+    }
+    .work__main h2 {
+      font-size: var(--step-2);
+    }
+    .work__meta {
+      display: grid;
+      gap: 0.2em;
+      align-content: start;
+      font-size: var(--step-n1);
+    }
+    .work__early {
+      display: grid;
+      gap: var(--space-s);
+    }
+    .work__early h2 {
+      font-size: var(--step-1);
+    }
+  }
+</style>

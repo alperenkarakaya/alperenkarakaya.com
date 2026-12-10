@@ -1,0 +1,198 @@
+---
+/** Case study: one page per project, generated from src/content/projects. Copy is DRAFT. */
+import type { GetStaticPaths } from 'astro';
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Diagram from '../../components/case/Diagram.astro';
+import Todo from '../../components/ui/Todo.astro';
+import TodoText from '../../components/ui/TodoText.astro';
+import { getProjects } from '../../lib/content';
+
+export const getStaticPaths = (async () => {
+  const projects = await getProjects();
+  return projects.map((p, i) => ({
+    params: { slug: p.id },
+    props: { entry: p, index: i, prev: projects[i - 1] ?? null, next: projects[i + 1] ?? null },
+  }));
+}) satisfies GetStaticPaths;
+
+const { entry, index, prev, next } = Astro.props;
+const { Content } = await render(entry);
+const p = entry.data;
+const facts = [
+  { label: 'Context', value: p.context },
+  { label: 'Role', value: p.role },
+  { label: 'Team', value: p.team },
+  { label: 'When', value: p.period },
+].filter((f): f is { label: string; value: string } => f.value !== null);
+---
+
+<BaseLayout title={p.title} description={p.summary}>
+  <article class="case">
+    <header class="case__head container">
+      <p class="label">
+        <a href="/projects">Work</a> <span aria-hidden="true">/</span> Case study{' '}
+        {String(index + 1).padStart(2, '0')}
+      </p>
+      <h1>{p.title}</h1>
+      {p.subtitle && <p class="case__subtitle">{p.subtitle}</p>}
+      <p class="lead case__summary">
+        <TodoText text={p.summary} />
+      </p>
+
+      <dl class="case__facts">
+        {facts.map((f) => (
+          <div>
+            <dt class="label">{f.label}</dt>
+            <dd>
+              <TodoText text={f.value} />
+            </dd>
+          </div>
+        ))}
+        <div class="case__stack">
+          <dt class="label">Stack</dt>
+          <dd>
+            <ul role="list">
+              {p.stack.map((s) => (
+                <li>{s}</li>
+              ))}
+            </ul>
+          </dd>
+        </div>
+      </dl>
+
+      {(p.links.repo || p.links.demos.length > 0) && (
+        <p class="case__links">
+          {p.links.repo && <a href={p.links.repo}>Code on GitHub</a>}
+          {p.links.demos.map((d) => (
+            <a href={d.href}>{d.label}</a>
+          ))}
+        </p>
+      )}
+    </header>
+
+    {p.diagram && (
+      <section class="container case__diagram" aria-label="Architecture">
+        <Diagram id={p.diagram} />
+      </section>
+    )}
+
+    <div class="container">
+      <div class="prose case__body">
+        <Content components={{ Todo }} />
+      </div>
+    </div>
+
+    <nav class="container" aria-label="More case studies">
+      <div class="case__pager">
+        {prev ? (
+          <a href={`/projects/${prev.id}`} rel="prev">
+            <span class="label">Previous</span>
+            {prev.data.title}
+          </a>
+        ) : (
+          <span />
+        )}
+        {next ? (
+          <a href={`/projects/${next.id}`} rel="next" class="case__next">
+            <span class="label">Next</span>
+            {next.data.title}
+          </a>
+        ) : (
+          <a href="/projects" class="case__next">
+            <span class="label">Back to</span>
+            All work
+          </a>
+        )}
+      </div>
+    </nav>
+  </article>
+</BaseLayout>
+
+<style>
+  @layer components {
+    .case {
+      display: grid;
+      gap: var(--space-xl);
+      padding-block: var(--space-l) var(--space-2xl);
+    }
+    .case__head {
+      display: grid;
+      gap: var(--space-s);
+    }
+    .case__head .label a {
+      color: inherit;
+    }
+    .case__head h1 {
+      font-size: var(--step-5);
+      line-height: 1.05;
+    }
+    .case__subtitle {
+      color: var(--ink-muted);
+      font-size: var(--step-1);
+      margin-block-start: calc(-1 * var(--space-2xs));
+    }
+    .case__summary {
+      max-inline-size: 38rem;
+    }
+    .case__facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+      gap: var(--space-s) var(--gutter);
+      padding-block: var(--space-s);
+      border-block: 1px solid var(--line);
+      margin-block-start: var(--space-xs);
+    }
+    .case__facts div {
+      display: grid;
+      gap: 0.15em;
+      align-content: start;
+    }
+    .case__stack {
+      grid-column: 1 / -1;
+    }
+    .case__stack ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-xs);
+    }
+    .case__stack li {
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      padding: 0.1em 0.5em;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .case__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3xs) var(--space-s);
+    }
+    .case__body {
+      margin-inline: 0;
+    }
+    .case__body :global(h2) {
+      font-size: var(--step-2);
+      margin-block-start: var(--space-l);
+    }
+    .case__body :global(h2:first-child) {
+      margin-block-start: 0;
+    }
+    .case__pager {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gutter);
+      padding-block-start: var(--space-m);
+      border-block-start: 1px solid var(--line-strong);
+    }
+    .case__pager a {
+      display: grid;
+      gap: 0.2em;
+      font-size: var(--step-1);
+      font-family: var(--font-display);
+    }
+    .case__next {
+      text-align: end;
+    }
+  }
+</style>

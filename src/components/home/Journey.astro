@@ -289,7 +289,7 @@ const yearOf = (e: Entry) =>
                 <ul role="list" class="entry__cases">
                   {e.data.projects.map((p) => (
                     <li>
-                      {copy.caseStudy} <a href={`#p-${p.id}`}>{titleOf(p.id)}</a>
+                      {copy.caseStudy} <a href={`/projects/${p.id}`}>{titleOf(p.id)}</a>
                     </li>
                   ))}
                 </ul>

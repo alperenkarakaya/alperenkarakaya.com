@@ -105,4 +105,10 @@
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
+  div.todo {
+    padding-block: 0.2em;
+  }
+  div.todo > :where(p) {
+    margin: 0;
+  }
 }

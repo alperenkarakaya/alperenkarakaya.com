@@ -1,7 +1,10 @@
 ---
-/** Block-level missing-fact marker for MDX: <Todo>TODO(alperen): …</Todo> */
+/**
+ * Block-level missing-fact marker for MDX: <Todo>TODO(alperen): …</Todo>
+ * A div, not a p: when the text is wrapped over several lines MDX puts it in its own <p>.
+ */
 ---
 
-<p class="todo">
+<div class="todo">
   <slot />
-</p>
+</div>

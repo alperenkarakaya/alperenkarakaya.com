@@ -112,3 +112,23 @@ test('journey hover highlights one segment and clears on empty space', async ({ 
   await expect(page.locator('[data-scope] [data-hover]')).toHaveCount(0);
   await expect(page.locator('.readout__date')).toHaveText(/\w{3} \d{4}|Earlier/);
 });
+
+test.describe('case-study diagram', () => {
+  test('draws in when scrolled into view', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.goto('/projects/kobi-assistant');
+    const canvas = page.locator('.diagram__canvas');
+    await expect(canvas).toHaveClass(/is-armed/);
+    await expect(canvas).not.toHaveClass(/is-drawn/);
+    await canvas.scrollIntoViewIfNeeded();
+    await expect(canvas).toHaveClass(/is-drawn/);
+  });
+
+  test('is static under reduced motion', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.setViewportSize({ width: 1280, height: 500 });
+    await page.goto('/projects/kobi-assistant');
+    await expect(page.locator('.diagram__canvas')).not.toHaveClass(/is-armed/);
+    await expect(page.locator('.dg-node__label').first()).toBeVisible();
+  });
+});
