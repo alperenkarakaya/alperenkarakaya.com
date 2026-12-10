@@ -1,70 +1,86 @@
 # Experience (kind: work / independent) and Programs & Academies (kind: program).
-# Google and Microsoft are shown by PROGRAM name (approved 2026-12-09).
-# Dates are YYYY-MM; null = unknown (renders as a TODO marker).
-# Overlapping dates become parallel lanes on the journey trace.
+# Sources, in priority order: Alperen's answers > ALPEREN-DNA.md > cv.md > LinkedIn > old CV
+# (private originals in content-source/private/). Never on the site: phone, age, compensation,
+# internal tool or API names.
+# Google and Microsoft programs are shown by PROGRAM name. The Microsoft AI Internship (work, CH1)
+# and Microsoft AI Innovators (program, CH2) are separate entries and must stay separate.
+# Dates are YYYY-MM; null = unknown. Overlapping dates become parallel tracks on the journey.
 - id: web3
-  org: NFT & blockchain markets
+  org: NFT & Web3 projects
   short: Web3
-  role: Project lead & market analyst
+  role: Advisor, Project Lead, Community Manager, Collaboration Manager
   kind: independent
-  mode: null
-  location: null
-  # Late 2021 to late 2023, alongside the first years of the degree. Months unknown, so it has
-  # no start/end and sits in the journey's Earlier zone, overlapping the education start.
-  start: null
-  end: null
-  dateLabel: 2021 – 2023
+  mode: Freelance
+  location: Istanbul
+  # Ended before the journey axis starts, so it is drawn in the Earlier zone.
+  start: 2021-10
+  end: 2023-03
   era: web3
   waveform: noise
   summary: Analyzed NFT market trends, managed communities and coordinated remote teams.
+  # White Rabbit and PlanetSly: text mentions only, no images or logos.
   highlights:
     - Did market analysis for the White Rabbit NFT community.
     - Handled partnerships for PlanetSly.
     - Coordinated remote teams as project lead.
-  # White Rabbit and PlanetSly: text mentions only, no images or logos.
   order: 1
-  copyStatus: draft
-
-- id: sca
-  org: SCA Social & TNC Group
-  short: SCA
-  role: null # TODO(alperen): role title (Q5)
-  kind: program
-  mode: null
-  location: null
-  start: null # TODO(alperen): dates (Q5)
-  end: null
-  era: enterprise
-  waveform: square
-  summary: Ranked among the top interns in a competitive project management program with remote international leadership.
-  highlights:
-    - 'TODO(alperen): program name and what the work involved (Q5).'
-  pending: 'TODO(alperen): keep or remove this entry? If kept, dates and role.'
-  order: 2
   copyStatus: draft
 
 - id: bsh
   org: BSH Home Appliances Group
   short: BSH
-  role: Cloud & Data Engineering Long Term Intern
+  role: Cloud & Data Engineering Intern
   kind: work
-  mode: Hybrid
+  mode: Part-time, on-site
   location: Istanbul
   start: 2024-08
   end: 2026-05
   era: enterprise
   waveform: square
-  summary: Data transmission, distribution and integration. APIs, monitoring, and bringing AI into QA.
+  summary: Data-flow automation, data integration and API work across a multinational setup, for 1 year and 10 months.
   highlights:
-    - Worked across the data transmission, distribution and integration phases.
-    - Built and tested APIs end to end with REST, GraphQL and SOAP, using AWS and GitHub data in testing and development.
-    - Kept systems healthy with DataDog, CloudWatch and internal tools, and set up Slack alerts so they reached the team.
-    - Brought GenAI, agentic AI and MCP into QA with my colleagues, using AI to create test cases and check their status.
-    - Added AI to API processes to save time while keeping latency and data accuracy in check.
-    - Ran live meetings in English so other teams could implement their own projects on our systems, and wrote the English documentation.
-    - Wrote Python scripts to automate team tasks, including XML automation for 3D asset visualization and secure key handling on AWS.
-    - Worked day to day with SQL (Oracle SQL, PostgreSQL), Python, Java and GitHub.
+    - Automated data flows for 40+ countries and 50+ product families with AWS Lambda, CloudWatch and API Gateway, which cut the time the team spent triaging errors. I handled reported issues and shared the analyses.
+    - Integrated data for 9 countries with Oracle SQL and PostgreSQL.
+    - Wrote edge-case tests for 3 critical REST APIs, which caught about 10% of potential product errors before production.
+    - Added multilingual support for 2 countries to a 3D product-visualization platform ("try before you buy"), and tested it.
+    - Wrote API documentation on the internal wiki and explained API usage to international teams in English.
+    - Worked on agentic AI and MCP projects.
+  order: 2
+  copyStatus: draft
+
+- id: sca
+  org: SCA Social / TNC Group
+  short: SCA
+  role: Project Management Intern
+  kind: work
+  mode: Remote
+  location: null
+  start: 2025-09
+  end: 2025-10
+  summary: Planned 5 AI- and business-focused projects end to end, and finished in the top 10 of 150+ participants.
+  highlights:
+    - Planned resources and schedules for 5 AI- and business-focused projects with Gantt charts and project charters.
+    - Ranked in the top 10 of 150+ participants in the end-of-internship evaluation and was invited to the in-person program in Belgrade, Serbia.
   order: 3
+  copyStatus: draft
+
+- id: microsoft-ai-intern
+  org: Microsoft AI Internship
+  short: Microsoft
+  role: Artificial Intelligence Intern
+  kind: work
+  mode: null
+  location: null
+  start: 2026-07
+  end: 2026-09
+  era: ai
+  waveform: rise
+  summary: An AI internship. I built a marketing-focused AI project with Azure AI Foundry Local, Python and TypeScript.
+  highlights:
+    - Worked with Azure AI Foundry Local, Python and TypeScript.
+    - Developed a marketing-focused AI project.
+    - Contributed to 8 training sessions.
+  order: 4
   copyStatus: draft
 
 - id: google
@@ -80,20 +96,18 @@
   end: 2026-10
   era: ai
   waveform: rise
-  summary: AI and industry training, competitions and team projects, including KOBI Assistant and GKS.
+  summary: AI and industry training, where my team built the Credit Score Capacity Analysis tool.
   highlights:
     - Completed Google's AI and Project Management courses on Coursera.
-    - Led the five-person KOBI Assistant team and owned its ML side.
-    - Was Product Owner of GKS, an alternative credit score, in the YZTA Bootcamp 2026 (team of four).
-    - 'TODO(alperen): the three events, which project came from which, and which two you led (Q2).'
+    - Led a team of 5 as team lead and ML lead on the Credit Score Capacity Analysis tool.
     - Biggest lesson. A lot of what I thought I knew about AI and the industry, I didn't. So I went deeper.
-  projects: [kobi-assistant, gks-credit-scoring]
-  order: 4
+  projects: [gks-credit-scoring]
+  order: 5
   copyStatus: draft
 
 - id: microsoft
   org: Microsoft AI Innovators
-  short: Microsoft
+  short: AI Innovators
   certificate: true
   role: null
   kind: program
@@ -103,14 +117,29 @@
   end: 2026-09
   era: ai
   waveform: carrier
-  summary: AI fundamentals, cloud and agent architectures. Final project, a creator trust and campaign recommendation platform for YouTube.
+  summary: AI fundamentals, cloud and agent architectures. My project was the Marketing Campaign Planner.
   highlights:
     - Learned AI fundamentals, how cloud and AI fit together, and agent architectures.
     - Saw previews of Azure-based products and how Microsoft uses AI in real projects.
-    - Final project, Marketing Campaign Planner (Influencer ROI Hunter v2), which scores YouTube creators on audience trust and recommends them for campaigns.
+    - Built the Marketing Campaign Planner, which scores YouTube creators on audience trust and recommends them for campaigns.
   projects: [marketing-campaign-planner]
-  pending: 'TODO(alperen): confirm whether Microsoft AI Innovators was a formal internship.'
-  order: 5
+  order: 6
+  copyStatus: draft
+
+- id: akbank-genai
+  org: Akbank Generative AI Bootcamp
+  short: Akbank
+  role: null
+  kind: program
+  mode: null
+  location: null
+  start: null
+  end: null
+  summary: A generative AI bootcamp, where I built the Partial Discharge Detector.
+  highlights: []
+  pending: 'TODO(alperen): bootcamp dates (start and end month).'
+  projects: [partial-discharge-detector]
+  order: 7
   copyStatus: draft
 
 - id: mckinsey-forward
@@ -122,14 +151,13 @@
   location: null
   start: 2026-04
   end: 2026-06
-  summary: 'TODO(alperen): one sentence on what the Forward Program covered for you.'
-  highlights:
-    - 'TODO(alperen): what you learned or did in the program.'
-  order: 6
+  summary: Professional development program.
+  highlights: []
+  order: 8
   copyStatus: draft
 
 - id: kyb-digital-academy
-  org: Kalkınma Yatırım Bankası, Digital Academy
+  org: Türkiye Kalkınma ve Yatırım Bankası, Digital Academy
   short: KYB
   role: Participant
   kind: program
@@ -137,10 +165,9 @@
   location: null
   start: 2026-02
   end: 2026-03
-  summary: 'TODO(alperen): one sentence on what the Digital Academy covered.'
-  highlights:
-    - 'TODO(alperen): what you learned or did in the program.'
-  order: 7
+  summary: Digital skills program.
+  highlights: []
+  order: 9
   copyStatus: draft
 
 - id: commencis-cloudcamp
@@ -159,5 +186,20 @@
     - Shipping with Elastic Beanstalk, Docker, ECR and CodePipeline.
     - Serverless apps and AWS AI services.
     - A fault-tolerant WordPress deployment.
-  order: 8
+  order: 10
+  copyStatus: draft
+
+- id: garanti-bbva-genc
+  org: 'Garanti BBVA Genç: Kariyerime İlk Adım'
+  short: Garanti BBVA
+  role: Participant
+  kind: program
+  mode: null
+  location: null
+  start: null
+  end: null
+  summary: Finance basics and career insights.
+  highlights: []
+  pending: 'TODO(alperen): program dates (start and end month).'
+  order: 11
   copyStatus: draft

@@ -54,7 +54,10 @@ export interface JourneyModel {
   education: { x0: number; x1: number } | null;
   /** Axis range in months since year 0 (end exclusive), for the measurement cursor. */
   axis: { m0: number; m1: number };
-  /** Entries in reading order (chronological, undated lead-ins first). */
+  /**
+   * Entries in reading order: chronological (lead-ins first), then undated programs, which are
+   * listed but not drawn (they can't be placed honestly on a time axis).
+   */
   entries: Entry[];
 }
 
@@ -157,6 +160,8 @@ export function buildJourney(
     (e) => (e.data.start && e.data.end) || (!e.data.start && e.data.kind !== 'program'),
   );
 
+  const listOnly = entries.filter((e) => !onJourney.includes(e)).sort((a, b) => a.data.order - b.data.order);
+
   const sorted = [...onJourney].sort((a, b) => {
     const am = a.data.start ? toMonth(a.data.start) : -Infinity;
     const bm = b.data.start ? toMonth(b.data.start) : -Infinity;
@@ -169,9 +174,11 @@ export function buildJourney(
   sorted.forEach((e, i) => {
     const channel = e.data.kind === 'program' ? 'CH2' : 'CH1';
     const undated = !e.data.start;
+    // Undated entries, and dated ones that ended before the axis starts, go in the Earlier zone.
+    const early = undated || toMonth(e.data.end as string) < a0;
     let x0: number;
     let x1: number;
-    if (undated) {
+    if (early) {
       x0 = 12;
       x1 = LEAD_IN - 12;
     } else {
@@ -226,6 +233,6 @@ export function buildJourney(
     ticks,
     education: edu,
     axis: { m0: a0, m1: a1 },
-    entries: sorted,
+    entries: [...sorted, ...listOnly],
   };
 }

@@ -80,7 +80,7 @@ const experience = defineCollection({
     pending: z.string().optional(),
     /** One sentence for the journey node (must make sense without animation). */
     summary: z.string(),
-    highlights: z.array(z.string()).min(1),
+    highlights: z.array(z.string()).default([]),
     projects: z.array(reference('projects')).default([]),
     order: z.number(),
     copyStatus,

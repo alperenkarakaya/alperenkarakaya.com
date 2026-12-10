@@ -87,7 +87,7 @@ const yearOf = (e: Entry) =>
     ? e.data.start.slice(0, 4) === e.data.end?.slice(0, 4)
       ? e.data.start.slice(0, 4)
       : `${e.data.start.slice(0, 4)}–${e.data.end?.slice(0, 4) ?? 'now'}`
-    : (e.data.dateLabel ?? '');
+    : (e.data.dateLabel ?? '–');
 ---
 
 <section class="journey section" id="journey" aria-labelledby="journey-title" data-journey>
@@ -271,13 +271,15 @@ const yearOf = (e: Entry) =>
               <p class="entry__summary">
                 <TodoText text={e.data.summary} />
               </p>
-              <ul class="entry__highlights">
-                {e.data.highlights.map((h) => (
-                  <li>
-                    <TodoText text={h} />
-                  </li>
-                ))}
-              </ul>
+              {e.data.highlights.length > 0 && (
+                <ul class="entry__highlights">
+                  {e.data.highlights.map((h) => (
+                    <li>
+                      <TodoText text={h} />
+                    </li>
+                  ))}
+                </ul>
+              )}
               {e.data.pending && (
                 <p>
                   <TodoText text={e.data.pending} />
