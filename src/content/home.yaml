@@ -47,4 +47,11 @@ en:
     readout: NO CARRIER · 404
     body: There's nothing on this channel. The page may have moved, or the link has a typo.
     links: Try one of these
+  palette:
+    title: Commands
+    placeholder: Type a command or a page
+    empty: Nothing matches. Try "work", "cv" or "theme".
+    hint: Arrow keys to move, Enter to run, Esc to close.
+    open: Open the command palette
+    gm: gm. I started here.
   copyStatus: draft

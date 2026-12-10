@@ -1,0 +1,205 @@
+---
+/** Builds the command list from content at build time and mounts the palette island (on idle). */
+import CommandPalette from './CommandPalette';
+import type { Command } from './types';
+import { site } from '../../config/site';
+import { getHome, getProfile, getProjects } from '../../lib/content';
+
+const [home, profile, projects] = await Promise.all([getHome(), getProfile(), getProjects()]);
+const copy = home.palette;
+
+const commands: Command[] = [
+  { id: 'home', group: 'Go to', label: 'Home', hint: '/', action: { kind: 'go', href: '/' } },
+  ...site.nav.map((n) => ({
+    id: `nav-${n.href.slice(1)}`,
+    group: 'Go to',
+    label: n.label,
+    hint: n.href,
+    keywords: n.href === '/projects' ? 'projects case studies' : n.href === '/cv' ? 'resume' : 'story',
+    action: { kind: 'go', href: n.href } as const,
+  })),
+  ...projects.map((p) => ({
+    id: `p-${p.id}`,
+    group: 'Case studies',
+    label: p.data.title,
+    keywords: [p.data.subtitle ?? '', p.data.stack.join(' ')].join(' '),
+    action: { kind: 'go', href: `/projects/${p.id}` } as const,
+  })),
+  {
+    id: 'copy-email',
+    group: 'Actions',
+    label: 'Copy email address',
+    keywords: 'contact mail',
+    hint: profile.email,
+    action: { kind: 'copy', text: profile.email, done: 'Email copied' },
+  },
+  {
+    id: 'cv-pdf',
+    group: 'Actions',
+    label: 'Open the CV as PDF',
+    keywords: 'resume download',
+    action: { kind: 'open', href: '/alperen-karakaya-cv.pdf' },
+  },
+  {
+    id: 'theme-light',
+    group: 'Actions',
+    label: 'Theme: light',
+    keywords: 'appearance',
+    action: { kind: 'theme', mode: 'light' },
+  },
+  {
+    id: 'theme-dark',
+    group: 'Actions',
+    label: 'Theme: dark',
+    keywords: 'appearance',
+    action: { kind: 'theme', mode: 'dark' },
+  },
+  {
+    id: 'theme-system',
+    group: 'Actions',
+    label: 'Theme: match system',
+    keywords: 'appearance auto',
+    action: { kind: 'theme', mode: 'system' },
+  },
+  ...(profile.socials.linkedin
+    ? [
+        {
+          id: 'linkedin',
+          group: 'Elsewhere',
+          label: 'LinkedIn',
+          action: { kind: 'open', href: profile.socials.linkedin } as const,
+        },
+      ]
+    : []),
+  ...(profile.socials.github
+    ? [
+        {
+          id: 'github',
+          group: 'Elsewhere',
+          label: 'GitHub',
+          action: { kind: 'open', href: profile.socials.github } as const,
+        },
+      ]
+    : []),
+  { id: 'gm', group: 'Actions', label: 'gm', secret: 'gm', action: { kind: 'gm' } },
+];
+---
+
+<CommandPalette
+  client:idle
+  commands={commands}
+  labels={{ title: copy.title, placeholder: copy.placeholder, empty: copy.empty, hint: copy.hint }}
+  gmToast={copy.gm}
+/>
+
+<style is:global>
+  @layer components {
+    .palette {
+      inline-size: min(36rem, calc(100% - 2 * var(--gutter)));
+      max-block-size: min(32rem, calc(100dvh - 6rem));
+      margin: 12vh auto auto;
+      padding: 0;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+    }
+    .palette[open] {
+      display: flex;
+    }
+    .palette::backdrop {
+      background: color-mix(in oklab, var(--bg) 55%, transparent);
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .palette[open] {
+        animation: palette-in var(--dur-ui) var(--ease-out);
+      }
+    }
+    @keyframes palette-in {
+      from {
+        opacity: 0;
+        transform: translateY(-0.5rem);
+      }
+    }
+    .palette__box {
+      display: flex;
+      flex-direction: column;
+      inline-size: 100%;
+      min-block-size: 0;
+    }
+    .palette__field {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2xs);
+      padding-inline: var(--space-s);
+      border-block-end: 1px solid var(--line);
+    }
+    .palette__prompt {
+      font-family: var(--font-mono);
+      color: var(--accent-text);
+    }
+    .palette__input {
+      flex: 1;
+      min-inline-size: 0;
+      min-block-size: 3.25rem;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      font: inherit;
+      font-size: var(--step-1);
+      outline: none;
+    }
+    .palette__esc,
+    .palette__foot {
+      font-family: var(--font-mono);
+      font-size: var(--step-n2);
+      color: var(--ink-muted);
+    }
+    .palette__esc {
+      padding: 0.1em 0.4em;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .palette__list {
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding-block: var(--space-3xs);
+    }
+    .palette__group-name {
+      padding: var(--space-2xs) var(--space-s) var(--space-3xs);
+      font-family: var(--font-mono);
+      font-size: var(--step-n2);
+      color: var(--ink-muted);
+    }
+    .palette__item {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-s);
+      align-items: center;
+      min-block-size: 2.75rem;
+      padding-inline: var(--space-s);
+      cursor: pointer;
+      border-inline-start: 2px solid transparent;
+    }
+    .palette__item[aria-selected='true'] {
+      background: var(--accent-wash);
+      border-inline-start-color: var(--accent);
+    }
+    .palette__hint {
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      color: var(--ink-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .palette__empty {
+      padding: var(--space-s);
+      color: var(--ink-muted);
+    }
+    .palette__foot {
+      padding: var(--space-2xs) var(--space-s);
+      border-block-start: 1px solid var(--line);
+    }
+  }
+</style>

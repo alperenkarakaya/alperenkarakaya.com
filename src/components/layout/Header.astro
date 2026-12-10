@@ -1,6 +1,9 @@
 ---
 import { site } from '../../config/site';
 import ThemeToggle from '../ui/ThemeToggle.astro';
+import { getHome } from '../../lib/content';
+
+const paletteLabel = (await getHome()).palette.open;
 
 const path = Astro.url.pathname.replace(/(index)?\.html$/, '').replace(/\/$/, '') || '/';
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
@@ -35,9 +38,32 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       </ul>
     </nav>
 
+    <button type="button" class="palette-hint" data-palette-open aria-keyshortcuts="Meta+K Control+K">
+      <span class="visually-hidden">{paletteLabel}</span>
+      <kbd aria-hidden="true" data-palette-keys>
+        Ctrl K
+      </kbd>
+    </button>
     <ThemeToggle />
   </div>
 </header>
+
+<script>
+  // Works before the palette island hydrates: the request is queued and picked up on mount.
+  declare global {
+    interface Window {
+      __paletteQueued?: boolean;
+    }
+  }
+  const isMac = /Mac|iP(hone|ad|od)/.test(navigator.platform || navigator.userAgent);
+  for (const k of document.querySelectorAll('[data-palette-keys]')) if (isMac) k.textContent = '⌘K';
+  for (const btn of document.querySelectorAll('[data-palette-open]')) {
+    btn.addEventListener('click', () => {
+      window.__paletteQueued = true;
+      window.dispatchEvent(new CustomEvent('palette:open'));
+    });
+  }
+</script>
 
 <style>
   @layer components {
@@ -85,6 +111,38 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .nav ul {
       display: flex;
       gap: var(--space-3xs);
+    }
+    .palette-hint {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-block-size: 2.75rem;
+      min-inline-size: 2.75rem;
+      padding-inline: var(--space-2xs);
+      border: 0;
+      background: none;
+      color: var(--ink-muted);
+      cursor: pointer;
+    }
+    .palette-hint kbd {
+      font-family: var(--font-mono);
+      font-size: var(--step-n2);
+      padding: 0.15em 0.45em;
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius);
+      white-space: nowrap;
+    }
+    .palette-hint:hover {
+      color: var(--ink);
+    }
+    .palette-hint:hover kbd {
+      border-color: var(--accent);
+    }
+    /* Keyboard shortcut hint: not useful on small touch screens (every action exists elsewhere). */
+    @media (max-width: 40rem) {
+      .palette-hint {
+        display: none;
+      }
     }
     .nav a {
       display: inline-flex;

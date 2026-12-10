@@ -110,6 +110,14 @@
   for (const btn of document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]')) {
     btn.addEventListener('click', () => reveal(btn, nextOf(read())));
   }
+  // From the command palette: set a mode directly, revealed from the toggle like a click.
+  window.addEventListener('theme:set', (e) => {
+    const mode = (e as CustomEvent<{ mode?: string }>).detail.mode;
+    if (mode !== 'system' && mode !== 'light' && mode !== 'dark') return;
+    const btn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+    if (btn) reveal(btn, mode);
+    else apply(mode);
+  });
   sync();
 </script>
 

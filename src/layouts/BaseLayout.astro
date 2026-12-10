@@ -4,6 +4,8 @@ import { fontData } from 'astro:assets';
 import '../styles/global.css';
 import { site } from '../config/site';
 import ThemeScript from '../components/layout/ThemeScript.astro';
+import PaletteIsland from '../components/palette/PaletteIsland.astro';
+import Toast from '../components/ui/Toast.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
 
@@ -69,6 +71,8 @@ const preloads = (['--font-funnel', '--font-atkinson'] as const)
       <slot />
     </main>
     <Footer />
+    <Toast />
+    <PaletteIsland />
   </body>
 </html>
 

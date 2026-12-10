@@ -71,6 +71,9 @@ const d = tracePath(1000, 96);
     let target = 0;
     let lastScroll = window.scrollY;
     let scrollTimer = 0;
+    // Easter egg (run "gm" from the command palette): a 2021 candle chart for a moment.
+    let gmFrom = 0;
+    let gmUntil = 0;
 
     const readColors = () => {
       color = getComputedStyle(root).color;
@@ -88,7 +91,60 @@ const d = tracePath(1000, 96);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
 
+    /** Deterministic "2021" market: a long run up, a blow-off top, then the slide. */
+    const CANDLES = (() => {
+      const out: { o: number; c: number; hi: number; lo: number }[] = [];
+      let p = 0.18;
+      let seed = 2021;
+      const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+      for (let i = 0; i < 30; i++) {
+        const drift = i < 19 ? 0.05 : i < 22 ? 0.16 : -0.13;
+        const o = p;
+        p = Math.max(0.02, p + drift + rnd() * 0.15);
+        out.push({
+          o,
+          c: p,
+          hi: Math.max(o, p) + Math.abs(rnd()) * 0.07,
+          lo: Math.min(o, p) - Math.abs(rnd()) * 0.07,
+        });
+      }
+      // Stretch to the full height so the run-up and the crash read at a glance.
+      const min = Math.min(...out.map((k) => k.lo));
+      const max = Math.max(...out.map((k) => k.hi));
+      const n = (v: number) => (v - min) / (max - min);
+      return out.map((k) => ({ o: n(k.o), c: n(k.c), hi: n(k.hi), lo: n(k.lo) }));
+    })();
+
+    const paintCandles = (now: number) => {
+      ctx.clearRect(0, 0, w, h);
+      const n = CANDLES.length;
+      const slot = w / n;
+      const shown = Math.min(n, Math.ceil(((now - gmFrom) / 700) * n));
+      const yOf = (v: number) => h * 0.9 - v * h * 0.8;
+      ctx.lineWidth = 1;
+      for (let i = 0; i < shown; i++) {
+        const k = CANDLES[i];
+        if (!k) continue;
+        const x = slot * i + slot / 2;
+        ctx.strokeStyle = color;
+        ctx.fillStyle = color;
+        ctx.beginPath();
+        ctx.moveTo(x, yOf(k.hi));
+        ctx.lineTo(x, yOf(k.lo));
+        ctx.stroke();
+        const top = yOf(Math.max(k.o, k.c));
+        const bh = Math.max(1, Math.abs(yOf(k.o) - yOf(k.c)));
+        const bw = Math.max(2, slot * 0.55);
+        if (k.c >= k.o) ctx.strokeRect(x - bw / 2, top, bw, bh);
+        else ctx.fillRect(x - bw / 2, top, bw, bh);
+      }
+    };
+
     const paint = (now: number) => {
+      if (now < gmUntil) {
+        paintCandles(now);
+        return;
+      }
       const mid = h / 2;
       const amp = h * 0.36;
       ctx.clearRect(0, 0, w, h);
@@ -128,7 +184,7 @@ const d = tracePath(1000, 96);
       strength += (target - strength) * (target > strength ? 0.14 : 0.06);
       probeX += (targetX - probeX) * 0.25;
       paint(now);
-      const settling = Math.abs(target - strength) > 0.002 || strength > 0.002;
+      const settling = Math.abs(target - strength) > 0.002 || strength > 0.002 || now < gmUntil;
       if (settling && visible && !document.hidden) raf = requestAnimationFrame(frame);
     };
 
@@ -204,6 +260,13 @@ const d = tracePath(1000, 96);
       attributeFilter: ['data-theme'],
     });
     window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', recolor);
+
+    window.addEventListener('signal:gm', () => {
+      if (!ready) return;
+      gmFrom = performance.now();
+      gmUntil = gmFrom + 2800;
+      kick();
+    });
 
     if ('requestIdleCallback' in window) requestIdleCallback(begin, { timeout: 600 });
     else setTimeout(begin, 200);

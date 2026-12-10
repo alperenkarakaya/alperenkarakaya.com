@@ -1,0 +1,51 @@
+---
+/** Site-wide status toast. Anything can show one with: dispatchEvent(new CustomEvent('toast', { detail: { text } })) */
+---
+
+<div class="toast" role="status" aria-live="polite" data-toast></div>
+
+<script>
+  const el = document.querySelector<HTMLElement>('[data-toast]');
+  let timer = 0;
+  window.addEventListener('toast', (e) => {
+    const text = (e as CustomEvent<{ text?: string }>).detail.text;
+    if (!el || !text) return;
+    el.textContent = text;
+    el.classList.add('is-on');
+    clearTimeout(timer);
+    timer = window.setTimeout(() => el.classList.remove('is-on'), 2800);
+  });
+</script>
+
+<style>
+  @layer components {
+    .toast {
+      position: fixed;
+      inset-inline: 0;
+      inset-block-end: var(--space-m);
+      margin-inline: auto;
+      inline-size: max-content;
+      max-inline-size: calc(100% - 2 * var(--gutter));
+      padding: var(--space-2xs) var(--space-s);
+      background: var(--ink);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: var(--step-n1);
+      border-radius: var(--radius);
+      z-index: 60;
+      opacity: 0;
+      transform: translateY(0.5rem);
+      pointer-events: none;
+      transition:
+        opacity var(--dur-ui) var(--ease-out),
+        transform var(--dur-ui) var(--ease-out);
+    }
+    .toast:empty {
+      display: none;
+    }
+    .toast.is-on {
+      opacity: 1;
+      transform: none;
+    }
+  }
+</style>

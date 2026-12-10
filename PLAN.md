@@ -14,6 +14,8 @@ Status: **Phase 3 done; waiting for copy feedback on /dev/content before phase 4
   - **Education (optional):** a faint background lane for EEE, 09/2021–07/2026, kept only if it adds no clutter; dropped otherwise.
   - Entries without dates (Web3 and SCA Social & TNC Group today) appear only once dates are known; until then Web3 is drawn as an undated lead-in on CH1. That placement is a design call to confirm in phase 4.
 - 2026-12-09, **queued for phase 4** (anti-template pass): sentence-case labels (no letter-spaced all caps); no middle-dot joined text; mono labels only where they carry information (CH1/CH2 channel names on the journey stay); dark theme moves from near-black to a visibly tinted cool graphite, then the contrast check runs again.
+- 2026-12-10, **command palette on Preact, not React** (new runtime deps: `preact`, `@astrojs/preact`). React + react-dom is about 58 KB gzipped, over the 45 KB cap set in §5, so the fallback named there applies, written directly against Preact (no compat layer). The whole island is about 12 KB gzipped and loads on idle. It is still the only framework island.
+- 2026-12-10, **CV PDF** is generated from `/cv` by `npm run cv:pdf` (print stylesheet, Playwright Chromium, already a dev dependency) instead of being supplied by hand. `npm run privacy` (part of `verify`) scans the build for the phone number and a deny-list, both read from the git-ignored private folder.
 Sources used: the brief and my CV (kept private, outside the repo).
 Open decisions are tagged **[D1]…[D6]**. Each has options and a recommendation; decisions are logged as they are made.
 

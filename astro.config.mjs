@@ -2,6 +2,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 import mdx from '@astrojs/mdx';
+import preact from '@astrojs/preact';
 
 /**
  * Self-hosted variable fonts (OFL), served from the installed @fontsource-variable
@@ -84,5 +85,6 @@ export default defineConfig({
     },
   ],
 
-  integrations: [mdx()],
+  // Preact powers the one island (the command palette). No compat layer needed.
+  integrations: [mdx(), preact()],
 });

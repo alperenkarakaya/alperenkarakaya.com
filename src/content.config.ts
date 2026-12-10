@@ -131,6 +131,14 @@ const home = defineCollection({
       languages: z.string(),
     }),
     notFound: z.object({ title: z.string(), readout: z.string(), body: z.string(), links: z.string() }),
+    palette: z.object({
+      title: z.string(),
+      placeholder: z.string(),
+      empty: z.string(),
+      hint: z.string(),
+      open: z.string(),
+      gm: z.string(),
+    }),
     copyStatus,
   }),
 });

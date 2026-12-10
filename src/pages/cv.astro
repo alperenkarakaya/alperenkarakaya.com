@@ -108,7 +108,7 @@ const edu = profile.education;
               </h3>
               <p class="entry__when mono">{when(e) ?? <TodoText text={e.data.pending} />}</p>
             </header>
-            <p class="entry__meta">{[e.data.mode, e.data.location].filter(Boolean).join(' · ')}</p>
+            <p class="entry__meta">{[e.data.mode, e.data.location].filter(Boolean).join(', ')}</p>
             {e.data.highlights.length > 0 ? (
               <ul class="entry__list">
                 {e.data.highlights.map((h) => (
@@ -161,18 +161,19 @@ const edu = profile.education;
               {p.data.period && <p class="entry__when mono">{p.data.period}</p>}
             </header>
             <p class="entry__meta">
-              <TodoText text={p.data.context} /> · <TodoText text={p.data.role} />
-              {p.data.team && (
-                <>
-                  {' '}
-                  · <TodoText text={p.data.team} />
-                </>
-              )}
+              {[p.data.context, p.data.role, p.data.team]
+                .filter((x): x is string => !!x)
+                .map((x, i) => (
+                  <>
+                    {i > 0 && ', '}
+                    <TodoText text={x} />
+                  </>
+                ))}
             </p>
             <p>
               <TodoText text={p.data.summary} />
             </p>
-            <p class="entry__stack mono">{p.data.stack.join(' · ')}</p>
+            <p class="entry__stack mono">{p.data.stack.join(', ')}</p>
           </article>
         ))}
       </div>
@@ -300,11 +301,6 @@ const edu = profile.education;
       gap: 0 var(--space-s);
       font-size: var(--step-n1);
     }
-    .cv__contact li + li::before {
-      content: '·';
-      margin-inline-end: var(--space-s);
-      color: var(--ink-muted);
-    }
     .cv__summary {
       display: grid;
       gap: var(--space-2xs);
@@ -324,8 +320,6 @@ const edu = profile.education;
       font-family: var(--font-mono);
       font-size: var(--step-n1);
       font-weight: 500;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
       color: var(--accent-text);
       padding-block-start: 0.3em;
     }
