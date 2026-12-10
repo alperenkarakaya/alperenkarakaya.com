@@ -1,42 +1,50 @@
 # Profile and long-form copy. DRAFT: wording awaits Alperen's review.
-# Facts here must trace back to the CV or the brief.
+# Facts trace back to Alperen's answers, ALPEREN-DNA.md, cv.md or LinkedIn (in that order).
+# Voice: friendly, direct, energetic, not corporate. No generic slogans.
 en:
   name: Alperen Karakaya
   location: Istanbul, Türkiye
   email: mail@alperenkarakaya.com
-  headline: AI & Cloud Engineer Candidate
+  headline: AI & Cloud Engineer
   hero:
     greeting: Hi, I'm Alperen.
     line: I build AI agents that turn messy input into decisions.
-  signature: I don't just code; I build value. # About page only, not in the hero
   intro:
     - I'm an electrical and electronics engineer. I work where raw data turns into something you can act on, with agents, language models and the cloud.
     - My path wasn't a straight line. I started in Web3 markets, moved into enterprise data at BSH, then went deep on applied AI through the Google AI & Technology Academy and Microsoft AI Innovators.
   about:
     - heading: Web3, alongside my first years of engineering
       body:
-        - From late 2021 to late 2023, next to my first years of university, I worked in Web3 markets. I analyzed NFT market trends, managed communities and coordinated remote teams as a project lead. I did market analysis for the White Rabbit community and handled partnerships for PlanetSly.
+        - From late 2021 to early 2023, next to my first years of university, I worked on NFT and Web3 projects as an advisor, project lead, community manager and collaboration manager. I did market analysis for the White Rabbit community and handled partnerships for PlanetSly.
         - It taught me to read noisy signals, and to get work done with people I'd never met in person.
     - heading: Then, enterprise data
       body:
-        - In 2024 I joined BSH Home Appliances Group as a cloud and data engineering long-term intern. I worked on data transmission, distribution and integration, built and tested APIs end to end, and kept systems healthy with DataDog and CloudWatch.
-        - I also ran live sessions in English so other teams could build their own projects on our systems, and I wrote the documentation they used.
+        - In 2024 I joined BSH Home Appliances Group as a cloud and data engineering intern, and stayed for 1 year and 10 months. I automated data flows for 40+ countries with AWS Lambda, CloudWatch and API Gateway, integrated data for 9 countries, and wrote edge-case tests that caught problems before they reached production.
+        - I also wrote the API documentation and walked international teams through how to use our APIs, in English.
+        - In 2025 I took on a remote project management internship with SCA Social / TNC Group, planning five AI and business projects. I finished in the top 10 of 150+ participants.
     - heading: Then, agents
       body:
-        - At BSH I also worked with GenAI, agentic AI and MCP in our QA process. Alongside that, I joined the Google AI & Technology Academy, then Microsoft AI Innovators, and built agent projects with my teams.
+        - At BSH I worked on agentic AI and MCP projects. Alongside that, I joined programs, and I used every one of them to build something, not just to attend. At the Google AI & Technology Academy I led a team of five on a credit score capacity tool. At the Akbank Generative AI Bootcamp I built the Partial Discharge Detector. At Microsoft AI Innovators I built the Marketing Campaign Planner.
+        - In July 2026 I started an AI internship at Microsoft, building a marketing-focused AI project with Azure AI Foundry Local, Python and TypeScript.
         - For my graduation thesis I went deeper. I built a text generator that starts with an N-gram model and ends with a GPT-style Transformer I trained myself.
     - heading: How much I didn't know
       body:
         - The Academy showed me how much I still didn't know, about the industry and about AI itself. So I went deeper. More reading, more building, more questions.
     - heading: The thread
       body:
-        - Electrical engineers think in signals. Something noisy comes in, and something useful should come out. Markets, data pipelines, partial discharge spectra, Türkiye's electricity data from EPİAŞ, invoice photos sent over Telegram. Different inputs, same job.
+        - Electrical engineers think in signals. Something noisy comes in, and something useful should come out. Markets, data pipelines, partial discharge spectra, transaction histories, invoice photos sent over Telegram. Different inputs, same job.
   howIWork:
-    - I explain what I build. Live sessions and English documentation were part of my job at BSH, not an afterthought.
-    - I automate the boring parts. When a task repeats, I write a Python script and share it with the team.
-    - I lead when it helps. I led the KOBI Assistant team, and I was Product Owner on GKS.
-    - I watch what happens after launch, with monitoring, alerts and data accuracy.
-  lookingFor: "I'm looking for AI and cloud engineering roles. I'm based in Istanbul. TODO(alperen): open to remote work or relocation? (Q17)"
+    - I look for the real problem before I reach for a solution. Following instructions blindly isn't how I work.
+    - I move fast when moving is useful. If something can be tried today, I'd rather try it than wait.
+    - I turn what I learn into working projects. Every program I joined ended with something built.
+    - I want to be in the room where technical decisions get made, on architecture, tech choices and the roadmap.
+    - I explain what I build. Documentation and walking international teams through our APIs, in English, were part of my job at BSH.
+  lookingFor: 'AI engineering, AI & cloud and software roles where I get to own problems end to end: architecture, technical decisions, building. Open to anywhere in Türkiye and to remote roles abroad.'
+  languages:
+    - name: Turkish
+      level: Native
+    - name: English
+      level: B2
   education:
     school: Istanbul University-Cerrahpaşa
     degree: Electrical & Electronics Engineering

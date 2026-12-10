@@ -58,8 +58,8 @@ const dates = (start: string | null, end: string | null, note?: string) => {
         <dd>
           <strong>{profile.hero.greeting}</strong> {profile.hero.line}
         </dd>
-        <dt>Signature (About only)</dt>
-        <dd>{profile.signature}</dd>
+        <dt>Languages</dt>
+        <dd>{profile.languages.map((l) => `${l.name} (${l.level})`).join(', ')}</dd>
         <dt>Education</dt>
         <dd>
           {profile.education.degree}, {profile.education.school},{' '}

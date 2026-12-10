@@ -1,4 +1,4 @@
-# Certificates (LinkedIn list, confirmed 2026-12-09). Commencis CloudCamp lives under Programs only.
+# Certificates: only the standalone ones (decided 2026-12-10). Commencis CloudCamp lives under Programs only.
 # Program certificates (Google AI & Technology Academy, Microsoft AI Innovators) live on their
 # journey entries (experience.yaml, `certificate: true`), not here.
 # Entries with `pending` stay off the public site until confirmed.
@@ -8,34 +8,11 @@
   year: null
   url: null
   topics: [project management]
-  order: 3
+  order: 1
 - id: akbank-genai-bootcamp
   name: Generative AI Bootcamp
   issuer: Akbank
   year: null
   url: null
   topics: [RAG, LLM integration]
-  order: 4
-- id: web-programming-design
-  name: Web Programming & Design
-  issuer: 'TODO(alperen): issuer'
-  year: null
-  url: null
-  topics: [web]
-  order: 5
-- id: global-ai-hub-first-step
-  name: First Step to AI
-  issuer: Global AI Hub
-  year: null
-  url: null
-  topics: [AI fundamentals]
-  pending: 'TODO(alperen): confirm before this is shown.'
-  order: 6
-- id: isbank-banking-simulation
-  name: New Generation Banking Simulation
-  issuer: İş Bankası
-  year: null
-  url: null
-  topics: [banking]
-  pending: 'TODO(alperen): confirm before this is shown.'
-  order: 7
+  order: 2
